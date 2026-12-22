@@ -53,10 +53,10 @@ test('accepts links to existing directories and reports missing ones', () => {
 
 test('requires directories for slash-terminated links and files for image embeds', () => {
   const result = analyzeFiles([
-    { relativePath: 'README.md', text: '[file-as-dir](./assets/logo.png/)\n[dir](./assets/)\n[file](./assets/logo.png)\n![dir-image](./assets)\n![image](./assets/logo.png)\n![dir-slash-image](./assets/)' }
+    { relativePath: 'README.md', text: '[file-as-dir](./assets/logo.png/)\n[dir](./assets/)\n[file](./assets/logo.png)\n![dir-image](./assets)\n![image](./assets/logo.png)\n![dir-slash-image](./assets/)\n\\![escaped-bang](./assets/)\n\\\\![escaped-backslash-image](./assets/)' }
   ], ['assets/logo.png']);
   const missing = result.issues.filter((issue) => issue.ruleId === 'missing-file-reference');
-  assert.deepEqual(missing.map((issue) => issue.line), [1, 4, 6]);
+  assert.deepEqual(missing.map((issue) => issue.line), [1, 4, 6, 8]);
 });
 
 test('matches local reference paths case-insensitively on Windows', () => {

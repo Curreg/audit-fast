@@ -26,7 +26,19 @@ function containsCredential(text) {
 }
 
 function normalizeRelativePath(value) {
-  return path.posix.normalize(value.replaceAll('\\', '/')).replace(/^\.\//, '');
+  return path.posix.normalize(value.replaceAll('\\', '/')).replace(/^\.\//, '').replace(/(.)\/+$/, '$1');
+}
+
+function inventoryWithDirectories(inventoryPaths) {
+  const inventory = new Set();
+  for (const inventoryPath of inventoryPaths) {
+    let current = inventoryKey(inventoryPath);
+    while (current && current !== '.' && current !== '/' && !inventory.has(current)) {
+      inventory.add(current);
+      current = path.posix.dirname(current);
+    }
+  }
+  return inventory;
 }
 
 function inventoryKey(value) {
@@ -199,7 +211,7 @@ export function analyzeFiles(inputSources, inventoryPaths = []) {
   const issues = [];
   const skippedFiles = [];
   const sources = [];
-  const inventory = new Set(inventoryPaths.map(inventoryKey));
+  const inventory = inventoryWithDirectories(inventoryPaths);
   const parsedByPath = new Map();
 
   for (const input of inputSources) {

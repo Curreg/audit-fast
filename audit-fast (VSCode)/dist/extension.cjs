@@ -7545,6 +7545,9 @@ var SUPPORTED_DOTFILES = /* @__PURE__ */ new Set([
   "dockerfile",
   "makefile"
 ]);
+var PLUGIN_MANIFEST_DIRECTORIES = /* @__PURE__ */ new Set([".codex-plugin", ".devin-plugin"]);
+var USER_PATH_PATTERN = /(?:\b[A-Za-z]:[\\/](?:Users|Documents and Settings)[\\/]([^\\/\s"'`]+)|\/(?:home|Users)\/([^/\s"'`]+))/gi;
+var PLACEHOLDER_USER_PATTERN = /^(?:<[^<>]+>|%[^%]+%)$/;
 var PATH_FIELDS = /* @__PURE__ */ new Set([
   "browser",
   "config",
@@ -7679,6 +7682,11 @@ function markdownReferences(text) {
   }
   return results;
 }
+function referenceBaseDirectory(sourcePath) {
+  const directory = import_node_path.default.posix.dirname(sourcePath);
+  const isPluginManifest = import_node_path.default.posix.basename(sourcePath) === "plugin.json" && PLUGIN_MANIFEST_DIRECTORIES.has(import_node_path.default.posix.basename(directory));
+  return isPluginManifest ? import_node_path.default.posix.dirname(directory) : directory;
+}
 function resolveReference(sourcePath, target) {
   let cleanTarget;
   try {
@@ -7687,7 +7695,7 @@ function resolveReference(sourcePath, target) {
     return void 0;
   }
   if (!cleanTarget || !isLocalPathLike(cleanTarget) || /^[A-Za-z]:/.test(cleanTarget)) return void 0;
-  const resolved = normalizeRelativePath(import_node_path.default.posix.join(import_node_path.default.posix.dirname(sourcePath), cleanTarget));
+  const resolved = normalizeRelativePath(import_node_path.default.posix.join(referenceBaseDirectory(sourcePath), cleanTarget));
   if (resolved === ".." || resolved.startsWith("../")) return void 0;
   return { path: resolved, directoryOnly: /[\\/]$/.test(cleanTarget) };
 }
@@ -7700,11 +7708,16 @@ function sourceReferences(source, parsedValue) {
   }
   return references;
 }
+function containsUserPath(line) {
+  for (const match of line.matchAll(USER_PATH_PATTERN)) {
+    if (!PLACEHOLDER_USER_PATTERN.test(match[1] ?? match[2])) return true;
+  }
+  return false;
+}
 function checkExposures(source, issues) {
   const lines = source.text.split(/\r?\n/);
-  const localPathPattern = /(?:\b[A-Za-z]:[\\/](?:Users|Documents and Settings)[\\/][^\\/\s"'`]+|\/(?:home|Users)\/[^/\s"'`]+)/i;
   lines.forEach((line, index) => {
-    if (localPathPattern.test(line)) {
+    if (containsUserPath(line)) {
       addIssue(issues, "local-user-path", "warning", source.relativePath, index + 1, "An absolute user-profile path may expose a local account name. The path is redacted.");
     }
     if (containsCredential(line)) {

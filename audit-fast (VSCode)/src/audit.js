@@ -9,6 +9,9 @@ const SUPPORTED_EXTENSIONS = new Set([
 const SUPPORTED_DOTFILES = new Set([
   '.editorconfig', '.gitignore', '.npmrc', '.nvmrc', 'dockerfile', 'makefile'
 ]);
+const PLUGIN_MANIFEST_DIRECTORIES = new Set(['.codex-plugin', '.devin-plugin']);
+const USER_PATH_PATTERN = /(?:\b[A-Za-z]:[\\/](?:Users|Documents and Settings)[\\/]([^\\/\s"'`]+)|\/(?:home|Users)\/([^/\s"'`]+))/gi;
+const PLACEHOLDER_USER_PATTERN = /^(?:<[^<>]+>|%[^%]+%)$/;
 const PATH_FIELDS = new Set([
   'browser', 'config', 'entry', 'entry_point', 'entrypoint', 'file', 'icon',
   'license', 'logo', 'main', 'manifest', 'path', 'readme', 'script', 'source',
@@ -145,6 +148,12 @@ function markdownReferences(text) {
   return results;
 }
 
+function referenceBaseDirectory(sourcePath) {
+  const directory = path.posix.dirname(sourcePath);
+  const isPluginManifest = path.posix.basename(sourcePath) === 'plugin.json' && PLUGIN_MANIFEST_DIRECTORIES.has(path.posix.basename(directory));
+  return isPluginManifest ? path.posix.dirname(directory) : directory;
+}
+
 function resolveReference(sourcePath, target) {
   let cleanTarget;
   try {
@@ -153,7 +162,7 @@ function resolveReference(sourcePath, target) {
     return undefined;
   }
   if (!cleanTarget || !isLocalPathLike(cleanTarget) || /^[A-Za-z]:/.test(cleanTarget)) return undefined;
-  const resolved = normalizeRelativePath(path.posix.join(path.posix.dirname(sourcePath), cleanTarget));
+  const resolved = normalizeRelativePath(path.posix.join(referenceBaseDirectory(sourcePath), cleanTarget));
   if (resolved === '..' || resolved.startsWith('../')) return undefined;
   return { path: resolved, directoryOnly: /[\\/]$/.test(cleanTarget) };
 }
@@ -168,12 +177,18 @@ function sourceReferences(source, parsedValue) {
   return references;
 }
 
+function containsUserPath(line) {
+  for (const match of line.matchAll(USER_PATH_PATTERN)) {
+    if (!PLACEHOLDER_USER_PATTERN.test(match[1] ?? match[2])) return true;
+  }
+  return false;
+}
+
 function checkExposures(source, issues) {
   const lines = source.text.split(/\r?\n/);
-  const localPathPattern = /(?:\b[A-Za-z]:[\\/](?:Users|Documents and Settings)[\\/][^\\/\s"'`]+|\/(?:home|Users)\/[^/\s"'`]+)/i;
 
   lines.forEach((line, index) => {
-    if (localPathPattern.test(line)) {
+    if (containsUserPath(line)) {
       addIssue(issues, 'local-user-path', 'warning', source.relativePath, index + 1, 'An absolute user-profile path may expose a local account name. The path is redacted.');
     }
     if (containsCredential(line)) {

@@ -59,6 +59,34 @@ test('requires directories for slash-terminated links and files for image embeds
   assert.deepEqual(missing.map((issue) => issue.line), [1, 4, 6, 8]);
 });
 
+test('resolves plugin manifest paths from the plugin root folder', () => {
+  const manifest = (logo) => JSON.stringify({ logo, interface: { logo } });
+  const result = analyzeFiles([
+    { relativePath: 'pkg/.codex-plugin/plugin.json', text: manifest('./assets/icon.png') },
+    { relativePath: 'pkg/.devin-plugin/plugin.json', text: manifest('assets/icon.png') },
+    { relativePath: 'other/.devin-plugin/plugin.json', text: manifest('assets/missing.png') },
+    { relativePath: 'pkg/config/settings.json', text: manifest('./assets/icon.png') },
+    { relativePath: 'pkg/.devin-plugin/README.md', text: '[sibling](./notes.md)\n[root-namesake](./assets/icon.png)' }
+  ], ['pkg/assets/icon.png', 'pkg/.devin-plugin/notes.md']);
+  const missing = result.issues.filter((issue) => issue.ruleId === 'missing-file-reference');
+  assert.deepEqual([...new Set(missing.map((issue) => issue.file))], ['other/.devin-plugin/plugin.json', 'pkg/config/settings.json', 'pkg/.devin-plugin/README.md']);
+  assert.match(missing[0].message, /other\/assets\/missing\.png\.$/);
+});
+
+test('skips placeholder user-profile paths but flags real ones', () => {
+  const result = analyzeFiles([
+    { relativePath: 'docs/rules.md', text: [
+      'Avoid `C:\\Users\\<name>\\...`, `/Users/<name>/...`, `/home/<user>/...`.',
+      'Use `C:\\Users\\%USERNAME%\\AppData` or `%USERPROFILE%\\.config`.',
+      'Real: C:\\Users\\alice\\project',
+      'Real: /home/bob/project',
+      'Mixed: /home/<user>/x and /Users/carol/y'
+    ].join('\n') }
+  ], []);
+  const userPaths = result.issues.filter((issue) => issue.ruleId === 'local-user-path');
+  assert.deepEqual(userPaths.map((issue) => issue.line), [3, 4, 5]);
+});
+
 test('matches local reference paths case-insensitively on Windows', () => {
   const assetPath = process.platform === 'win32' ? 'Assets/Logo.png' : 'assets/logo.png';
   const result = analyzeFiles([

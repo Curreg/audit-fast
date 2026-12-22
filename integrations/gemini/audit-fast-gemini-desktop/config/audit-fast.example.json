@@ -1,0 +1,28 @@
+{
+  "$comment": "Portable reference config for Audit Fast workflows. Gemini Desktop chat does not execute this file directly; use it to document team defaults or customize local desktop tools.",
+  "name": "audit-fast",
+  "version": "1.0.0",
+  "mode": "read-only-desktop",
+  "rules": {
+    "disableGuiAutomation": true,
+    "shellTimeoutMinMs": 1000,
+    "shellTimeoutMaxMs": 15000,
+    "allowBackgroundJobs": false,
+    "maxFailuresBeforeStop": 1,
+    "readOnlyByDefault": true,
+    "emitCompactReceipt": true
+  },
+  "priorityOrder": [
+    "read-only-files-and-search",
+    "saved-memory-context",
+    "knowledge-graph-summaries",
+    "terminal-last-resort"
+  ],
+  "customPriorityTools": [],
+  "excludedByDefault": [
+    "binaries",
+    "archives",
+    "pdf",
+    "images"
+  ]
+}

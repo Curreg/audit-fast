@@ -1,0 +1,20 @@
+{
+  "manifest_version": "0.2",
+  "name": "audit-fast",
+  "display_name": "Audit Fast",
+  "version": "0.1.1",
+  "description": "Read-only audit & cross-check, token-efficient, without retry loop",
+  "author": { "name": "Curreg" },
+  "icon": "icon.png",
+  "server": {
+    "type": "node",
+    "entry_point": "server/index.js",
+    "mcp_config": {
+      "command": "node",
+      "args": ["${__dirname}/server/index.js"]
+    }
+  },
+  "tools": [
+    { "name": "audit_files", "description": "Audit file/config/log read-only lalu cross-check, output ringkas" }
+  ]
+}

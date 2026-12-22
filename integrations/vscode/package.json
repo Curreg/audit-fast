@@ -1,0 +1,76 @@
+{
+  "name": "audit-fast",
+  "displayName": "Audit Fast",
+  "description": "Run read-only, offline workspace consistency and exposure checks in VS Code and Copilot Chat.",
+  "version": "0.1.0",
+  "publisher": "Curreg",
+  "type": "module",
+  "icon": "icon.png",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Curreg/audit-fast.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Curreg/audit-fast/issues"
+  },
+  "homepage": "https://github.com/Curreg/audit-fast#readme",
+  "engines": {
+    "vscode": "^1.100.0"
+  },
+  "categories": [
+    "Other",
+    "Programming Languages"
+  ],
+  "keywords": [
+    "audit",
+    "read-only",
+    "offline",
+    "consistency",
+    "copilot",
+    "secrets"
+  ],
+  "main": "./dist/extension.cjs",
+  "activationEvents": [
+    "onCommand:auditFast.runWorkspaceAudit",
+    "onLanguageModelTool:auditFast_audit_workspace"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "command": "auditFast.runWorkspaceAudit",
+        "title": "Audit Fast: Run Workspace Audit",
+        "category": "Audit Fast"
+      }
+    ],
+    "languageModelTools": [
+      {
+        "name": "auditFast_audit_workspace",
+        "displayName": "Audit Workspace",
+        "toolReferenceName": "auditWorkspace",
+        "canBeReferencedInPrompt": true,
+        "userDescription": "Run a read-only, offline audit of local workspace files.",
+        "modelDescription": "Audits the currently open, trusted local VS Code workspace for JSON/JSONC and YAML syntax issues, mismatched locale keys, missing local file references, hardcoded user-profile paths, and likely exposed secrets. It does not modify files, make network requests, or return file contents or secret values. Use only when the user asks to audit or cross-check the workspace. The findings are returned to the selected chat model, so obtain user confirmation before invocation.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        }
+      }
+    ]
+  },
+  "scripts": {
+    "test": "node --test",
+    "bundle": "esbuild src/extension.js --bundle --platform=node --format=cjs --external:vscode --outfile=dist/extension.cjs",
+    "check": "npm run bundle && node --check src/audit.js && node --check src/extension.js && node --check dist/extension.cjs && node --test",
+    "vscode:prepublish": "npm run bundle"
+  },
+  "dependencies": {
+    "jsonc-parser": "^3.3.1",
+    "yaml": "^2.8.1"
+  },
+  "devDependencies": {
+    "@vscode/vsce": "^4.1.1",
+    "esbuild": "^0.27.2"
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "audit-fast": {
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "node scripts/guard.mjs",
+        "timeout": 10
+      }
+    ],
+    "PreInvocation": [
+      {
+        "type": "command",
+        "command": "node scripts/guard.mjs",
+        "timeout": 10
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "browser_.*|computer_.*|cua.*|gui_.*|mcp_.*browser.*|run_command|execute_command|bash|powershell|pwsh",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node scripts/guard.mjs",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "run_command|execute_command|bash|powershell|pwsh",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node scripts/guard.mjs",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

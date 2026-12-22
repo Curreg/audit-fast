@@ -1,0 +1,146 @@
+{
+  "appName": {
+    "message": "Audit Fast"
+  },
+  "statusActive": {
+    "message": "Aktiv"
+  },
+  "statusTripped": {
+    "message": "Utlöst"
+  },
+  "runAudit": {
+    "message": "Kör skrivskyddad granskning"
+  },
+  "hintIdle": {
+    "message": "Klicka för att granska den aktiva fliken. Inget körs i bakgrunden."
+  },
+  "hintRunning": {
+    "message": "Granskar sidan..."
+  },
+  "metricChars": {
+    "message": "Tecken"
+  },
+  "metricScripts": {
+    "message": "Skript"
+  },
+  "metricKeys": {
+    "message": "Nyckeltreffar"
+  },
+  "metricFrames": {
+    "message": "Ramar"
+  },
+  "seeMore": {
+    "message": "Visa mer"
+  },
+  "seeLess": {
+    "message": "Visa mindre"
+  },
+  "breakerArmed": {
+    "message": "Brytare: Redo"
+  },
+  "breakerTripped": {
+    "message": "Brytare: Utlöst"
+  },
+  "breakerMsgArmed": {
+    "message": "Redo. Granskningar körs endast när du klickar."
+  },
+  "breakerMsgTripped": {
+    "message": "Stoppad vid \"{stage}\": {message}"
+  },
+  "resetBreaker": {
+    "message": "Återställ brytare"
+  },
+  "resetConfirm": {
+    "message": "Klicka igen för att bekräfta"
+  },
+  "recentAudits": {
+    "message": "Senaste granskningar"
+  },
+  "clearLog": {
+    "message": "Rensa logg"
+  },
+  "copyReport": {
+    "message": "Kopiera rapport"
+  },
+  "statRuns": {
+    "message": "Körningar"
+  },
+  "statIssues": {
+    "message": "Problem"
+  },
+  "statBlocked": {
+    "message": "Blockerade"
+  },
+  "jump": {
+    "message": "Hoppa till element"
+  },
+  "frameMain": {
+    "message": "Huvudsida"
+  },
+  "frameChild": {
+    "message": "iframe {n}"
+  },
+  "statusOk": {
+    "message": "OK"
+  },
+  "statusWarning": {
+    "message": "Varning"
+  },
+  "statusError": {
+    "message": "Fel"
+  },
+  "statusBlocked": {
+    "message": "Blockerad"
+  },
+  "statusUnsupported": {
+    "message": "Sidan stöds inte"
+  },
+  "jumpDone": {
+    "message": "Markerad i 3 sekunder."
+  },
+  "jumpStale": {
+    "message": "Sidan har ändrats. Kör granskningen igen."
+  },
+  "jumpNotFound": {
+    "message": "Elementet finns inte längre på sidan."
+  },
+  "copied": {
+    "message": "Rapport kopierad ({format})."
+  },
+  "copyNone": {
+    "message": "Kör en granskning först."
+  },
+  "logEmpty": {
+    "message": "Inga granskningar ännu."
+  },
+  "blockedMsg": {
+    "message": "Brytaren är utlöst. Återställ den för att köra igen."
+  },
+  "unsupportedMsg": {
+    "message": "Öppna en http- eller https-sida för att granska."
+  },
+  "langLabel": {
+    "message": "Språk"
+  },
+  "kindOpenai": {
+    "message": "API-nyckelmönster (sk-)"
+  },
+  "kindGoogle": {
+    "message": "API-nyckelmönster (AIza)"
+  },
+  "kindGithub": {
+    "message": "Tokenmönster (ghp_)"
+  },
+  "kindLarge": {
+    "message": "Mycket lång text"
+  },
+  "clearDone": {
+    "message": "Loggen rensad."
+  },
+  "errorGeneric": {
+    "message": "Något gick fel: {message}"
+  },
+  "noFindings": {
+    "message": "Inga fynd."
+  }
+}

@@ -1,0 +1,146 @@
+{
+  "appName": {
+    "message": "Audit Fast"
+  },
+  "statusActive": {
+    "message": "Aktif"
+  },
+  "statusTripped": {
+    "message": "Terhenti"
+  },
+  "runAudit": {
+    "message": "Jalankan Audit Read-Only"
+  },
+  "hintIdle": {
+    "message": "Klik untuk mengaudit tab aktif. Tidak ada yang berjalan di latar belakang."
+  },
+  "hintRunning": {
+    "message": "Sedang mengaudit halaman..."
+  },
+  "metricChars": {
+    "message": "Karakter"
+  },
+  "metricScripts": {
+    "message": "Script"
+  },
+  "metricKeys": {
+    "message": "Temuan kunci"
+  },
+  "metricFrames": {
+    "message": "Frame"
+  },
+  "seeMore": {
+    "message": "Lihat detail"
+  },
+  "seeLess": {
+    "message": "Tutup detail"
+  },
+  "breakerArmed": {
+    "message": "Breaker: Siaga"
+  },
+  "breakerTripped": {
+    "message": "Breaker: Terhenti"
+  },
+  "breakerMsgArmed": {
+    "message": "Siap. Audit hanya berjalan saat diklik."
+  },
+  "breakerMsgTripped": {
+    "message": "Berhenti di \"{stage}\": {message}"
+  },
+  "resetBreaker": {
+    "message": "Reset Breaker"
+  },
+  "resetConfirm": {
+    "message": "Klik sekali lagi untuk konfirmasi"
+  },
+  "recentAudits": {
+    "message": "Audit terakhir"
+  },
+  "clearLog": {
+    "message": "Hapus Log"
+  },
+  "copyReport": {
+    "message": "Salin Laporan"
+  },
+  "statRuns": {
+    "message": "Jalan"
+  },
+  "statIssues": {
+    "message": "Masalah"
+  },
+  "statBlocked": {
+    "message": "Diblokir"
+  },
+  "jump": {
+    "message": "Lompat ke elemen"
+  },
+  "frameMain": {
+    "message": "Halaman utama"
+  },
+  "frameChild": {
+    "message": "iframe {n}"
+  },
+  "statusOk": {
+    "message": "OK"
+  },
+  "statusWarning": {
+    "message": "Peringatan"
+  },
+  "statusError": {
+    "message": "Error"
+  },
+  "statusBlocked": {
+    "message": "Diblokir"
+  },
+  "statusUnsupported": {
+    "message": "Halaman tidak didukung"
+  },
+  "jumpDone": {
+    "message": "Disorot selama 3 detik."
+  },
+  "jumpStale": {
+    "message": "Halaman berubah. Jalankan audit lagi."
+  },
+  "jumpNotFound": {
+    "message": "Elemen sudah tidak ada di halaman."
+  },
+  "copied": {
+    "message": "Laporan disalin ({format})."
+  },
+  "copyNone": {
+    "message": "Jalankan audit dulu."
+  },
+  "logEmpty": {
+    "message": "Belum ada audit."
+  },
+  "blockedMsg": {
+    "message": "Breaker terhenti. Reset dulu untuk menjalankan lagi."
+  },
+  "unsupportedMsg": {
+    "message": "Buka halaman http atau https untuk diaudit."
+  },
+  "langLabel": {
+    "message": "Bahasa"
+  },
+  "kindOpenai": {
+    "message": "Pola API key (sk-)"
+  },
+  "kindGoogle": {
+    "message": "Pola API key (AIza)"
+  },
+  "kindGithub": {
+    "message": "Pola token (ghp_)"
+  },
+  "kindLarge": {
+    "message": "Teks sangat panjang"
+  },
+  "clearDone": {
+    "message": "Log dihapus."
+  },
+  "errorGeneric": {
+    "message": "Terjadi kesalahan: {message}"
+  },
+  "noFindings": {
+    "message": "Tidak ada temuan."
+  }
+}

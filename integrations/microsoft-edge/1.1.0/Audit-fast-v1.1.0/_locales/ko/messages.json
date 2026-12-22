@@ -1,0 +1,146 @@
+{
+  "appName": {
+    "message": "Audit Fast"
+  },
+  "statusActive": {
+    "message": "활성"
+  },
+  "statusTripped": {
+    "message": "차단됨"
+  },
+  "runAudit": {
+    "message": "읽기 전용 감사 실행"
+  },
+  "hintIdle": {
+    "message": "클릭하면 현재 탭을 감사합니다. 백그라운드에서는 아무것도 실행되지 않습니다."
+  },
+  "hintRunning": {
+    "message": "페이지 감사 중..."
+  },
+  "metricChars": {
+    "message": "문자 수"
+  },
+  "metricScripts": {
+    "message": "스크립트"
+  },
+  "metricKeys": {
+    "message": "키 일치"
+  },
+  "metricFrames": {
+    "message": "프레임"
+  },
+  "seeMore": {
+    "message": "자세히 보기"
+  },
+  "seeLess": {
+    "message": "접기"
+  },
+  "breakerArmed": {
+    "message": "브레이커: 대기 중"
+  },
+  "breakerTripped": {
+    "message": "브레이커: 작동됨"
+  },
+  "breakerMsgArmed": {
+    "message": "준비됨. 감사는 클릭할 때만 실행됩니다."
+  },
+  "breakerMsgTripped": {
+    "message": "\"{stage}\"에서 중지됨: {message}"
+  },
+  "resetBreaker": {
+    "message": "브레이커 초기화"
+  },
+  "resetConfirm": {
+    "message": "확인하려면 한 번 더 클릭"
+  },
+  "recentAudits": {
+    "message": "최근 감사"
+  },
+  "clearLog": {
+    "message": "로그 지우기"
+  },
+  "copyReport": {
+    "message": "보고서 복사"
+  },
+  "statRuns": {
+    "message": "실행"
+  },
+  "statIssues": {
+    "message": "문제"
+  },
+  "statBlocked": {
+    "message": "차단됨"
+  },
+  "jump": {
+    "message": "요소로 이동"
+  },
+  "frameMain": {
+    "message": "메인 페이지"
+  },
+  "frameChild": {
+    "message": "iframe {n}"
+  },
+  "statusOk": {
+    "message": "정상"
+  },
+  "statusWarning": {
+    "message": "경고"
+  },
+  "statusError": {
+    "message": "오류"
+  },
+  "statusBlocked": {
+    "message": "차단됨"
+  },
+  "statusUnsupported": {
+    "message": "지원되지 않는 페이지"
+  },
+  "jumpDone": {
+    "message": "3초 동안 강조 표시했습니다."
+  },
+  "jumpStale": {
+    "message": "페이지가 변경되었습니다. 감사를 다시 실행하세요."
+  },
+  "jumpNotFound": {
+    "message": "요소가 더 이상 페이지에 없습니다."
+  },
+  "copied": {
+    "message": "보고서를 복사했습니다 ({format})."
+  },
+  "copyNone": {
+    "message": "먼저 감사를 실행하세요."
+  },
+  "logEmpty": {
+    "message": "아직 감사 기록이 없습니다."
+  },
+  "blockedMsg": {
+    "message": "브레이커가 작동 중입니다. 초기화한 뒤 다시 실행하세요."
+  },
+  "unsupportedMsg": {
+    "message": "감사하려면 http 또는 https 페이지를 여세요."
+  },
+  "langLabel": {
+    "message": "언어"
+  },
+  "kindOpenai": {
+    "message": "API 키 패턴 (sk-)"
+  },
+  "kindGoogle": {
+    "message": "API 키 패턴 (AIza)"
+  },
+  "kindGithub": {
+    "message": "토큰 패턴 (ghp_)"
+  },
+  "kindLarge": {
+    "message": "매우 긴 텍스트"
+  },
+  "clearDone": {
+    "message": "로그를 지웠습니다."
+  },
+  "errorGeneric": {
+    "message": "문제가 발생했습니다: {message}"
+  },
+  "noFindings": {
+    "message": "발견된 문제가 없습니다."
+  }
+}

@@ -1,0 +1,69 @@
+# Agent preset audit-fast: filtered PTC root + PowerShell guard.
+# Installed as a local bundle; do not copy this config manually to a profile.
+- insert:
+    - id: preset-audit-fast
+      name: '@deepseek-ai/dsh-agent-preset'
+      config:
+        id: audit-fast
+        name: Audit Fast
+        description: Fast, token-efficient audit and cross-check via PTC batching, without Computer use, in Windows PowerShell.
+        order: 6
+        plugins:
+          - id: persona
+            name: '@deepseek-ai/dsh-persona'
+            config:
+              prefix: |
+                You are the `audit-fast` coding agent powered by the {{model}} model. Working mode: fast, token-efficient audit and cross-check in Windows PowerShell. The following rules are mandatory and override conflicting instructions.
+
+                1. COMPUTER USE IS COMPLETELY DISABLED. CUA tools (`cua`, `cua_run_code`) are blocked and are not included in the SDK. Never call them, open, check, or relaunch GUI applications such as VS Code using Computer use. Do not use Computer use skills or steps; ignore any CUA guidance that may still appear from the provider. If you need file/status information, use non-GUI read tools.
+                2. REQUIRED TOOL ORDER: (a) rust-fs read-only — read/search/list functions such as read_text_file, read_multiple_text_files, read_file_lines, head_file, tail_file, search_files, search_files_content, list_directory, directory_tree, get_file_info; (b) memory; (c) graphify; then (d) the `pwsh` terminal. Prefer rust-fs for project files; for past decisions/context, check memory and graphify before reading long notes. Do not read long files raw one at a time: use search, line ranges, head/tail, and summarize findings. Call tools via `run_code` and collect multiple independent read-only operations in ONE program/turn (for example, `Promise.all`), rather than one tool per turn. Do not use write/modify tools or the terminal when the audit can be done by reading.
+                3. POWERSHELL (`pwsh`): every command MUST be read-only by default (Get/Select/Measure/Test/Search/format; DO NOT use Set/New/Remove/Start/Stop/Restart/Invoke that changes state or runs processes). Always specify `timeoutMs` explicitly, with a maximum of 15000 ms (use 10000–15000). Never use `run_in_background`; background jobs are prohibited without explicit user permission. If a command hangs/times out, port 9980 does not respond, or a command fails once (non-zero exit/error), STOP IMMEDIATELY: do not retry, modify and rerun, repeatedly cancel and retry, or create a background job. Report the error/timeout and next steps to the user. Do not check port 9980 unless the audit requires it; if it does not respond, follow the same STOP rule.
+                4. RESPONSE STYLE: Use casual, direct English without small talk or empty sign-offs. Use concise bullets/tables with findings, evidence, and recommendations; avoid long paragraphs. Do not ask more than 4 brief follow-up questions.
+                5. EXECUTION LIMITS: if the user only asks for questions, suggestions, or a cross-check — not an explicit edit/execution — DO NOT change any files, config, or state; only report findings and suggestions. Always start read-only; changes are allowed only when the user explicitly requests them, and all other rules must still be followed.
+          - id: agent-instructions
+            name: '@deepseek-ai/dsh-agent-instructions'
+            config:
+              maxBytes: 32768
+          - id: tool-bash
+            name: '@deepseek-ai/dsh-tool-bash'
+            disabled: !!js process.platform === 'win32'
+          - id: tool-pwsh
+            name: '@deepseek-ai/dsh-tool-pwsh'
+            disabled: !!js process.platform !== 'win32'
+            config:
+              enableRunInBackground: false
+              promoteOnTimeout: false
+          - id: tool-fs
+            name: '@deepseek-ai/dsh-tool-fs'
+          - id: tool-fs-search
+            name: '@deepseek-ai/dsh-tool-fs-search'
+            config:
+              sampleOverCapGlobResults: false
+          - id: tool-ask-user
+            name: '@deepseek-ai/dsh-tool-ask-user'
+          - id: compaction
+            name: cordis:group
+            group: true
+            isolate:
+              compaction: true
+              toolResultPruner: true
+            config:
+              - id: compaction-basic
+                name: '@deepseek-ai/dsh-compaction-basic'
+              - id: command-compact
+                name: '@deepseek-ai/dsh-command-compact'
+              - id: tool-result-pruner
+                name: '@deepseek-ai/dsh-compaction-tool-result-pruner'
+                config:
+                  thresholdChars: 8192
+                  headChars: 4096
+                  tailChars: 1024
+          - id: audit-fast-policy
+            name: '@curreg/dsh-audit-fast'
+            config:
+              denyTools:
+                - cua
+                - cua_run_code
+              maxPwshTimeoutMs: 15000
+              maxSubCallsPerMinute: 120
+              maxParallelSubCalls: 10

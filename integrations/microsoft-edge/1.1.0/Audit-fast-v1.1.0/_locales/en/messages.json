@@ -1,0 +1,146 @@
+{
+  "appName": {
+    "message": "Audit Fast"
+  },
+  "statusActive": {
+    "message": "Active"
+  },
+  "statusTripped": {
+    "message": "Tripped"
+  },
+  "runAudit": {
+    "message": "Run Read-Only Audit"
+  },
+  "hintIdle": {
+    "message": "Click to audit the active tab. Nothing runs in the background."
+  },
+  "hintRunning": {
+    "message": "Auditing the page..."
+  },
+  "metricChars": {
+    "message": "Characters"
+  },
+  "metricScripts": {
+    "message": "Scripts"
+  },
+  "metricKeys": {
+    "message": "Key hits"
+  },
+  "metricFrames": {
+    "message": "Frames"
+  },
+  "seeMore": {
+    "message": "See more"
+  },
+  "seeLess": {
+    "message": "See less"
+  },
+  "breakerArmed": {
+    "message": "Breaker: Armed"
+  },
+  "breakerTripped": {
+    "message": "Breaker: Tripped"
+  },
+  "breakerMsgArmed": {
+    "message": "Ready. Audits run on click only."
+  },
+  "breakerMsgTripped": {
+    "message": "Stopped at \"{stage}\": {message}"
+  },
+  "resetBreaker": {
+    "message": "Reset Breaker"
+  },
+  "resetConfirm": {
+    "message": "Click again to confirm"
+  },
+  "recentAudits": {
+    "message": "Recent audits"
+  },
+  "clearLog": {
+    "message": "Clear Log"
+  },
+  "copyReport": {
+    "message": "Copy Report"
+  },
+  "statRuns": {
+    "message": "Runs"
+  },
+  "statIssues": {
+    "message": "Issues"
+  },
+  "statBlocked": {
+    "message": "Blocked"
+  },
+  "jump": {
+    "message": "Jump to element"
+  },
+  "frameMain": {
+    "message": "Main page"
+  },
+  "frameChild": {
+    "message": "iframe {n}"
+  },
+  "statusOk": {
+    "message": "OK"
+  },
+  "statusWarning": {
+    "message": "Warning"
+  },
+  "statusError": {
+    "message": "Error"
+  },
+  "statusBlocked": {
+    "message": "Blocked"
+  },
+  "statusUnsupported": {
+    "message": "Unsupported page"
+  },
+  "jumpDone": {
+    "message": "Highlighted for 3 seconds."
+  },
+  "jumpStale": {
+    "message": "Page changed. Run the audit again."
+  },
+  "jumpNotFound": {
+    "message": "Element is no longer on the page."
+  },
+  "copied": {
+    "message": "Report copied ({format})."
+  },
+  "copyNone": {
+    "message": "Run an audit first."
+  },
+  "logEmpty": {
+    "message": "No audits yet."
+  },
+  "blockedMsg": {
+    "message": "Breaker is tripped. Reset it to run again."
+  },
+  "unsupportedMsg": {
+    "message": "Open an http or https page to audit it."
+  },
+  "langLabel": {
+    "message": "Language"
+  },
+  "kindOpenai": {
+    "message": "API key pattern (sk-)"
+  },
+  "kindGoogle": {
+    "message": "API key pattern (AIza)"
+  },
+  "kindGithub": {
+    "message": "Token pattern (ghp_)"
+  },
+  "kindLarge": {
+    "message": "Very large text"
+  },
+  "clearDone": {
+    "message": "Log cleared."
+  },
+  "errorGeneric": {
+    "message": "Something went wrong: {message}"
+  },
+  "noFindings": {
+    "message": "No findings."
+  }
+}

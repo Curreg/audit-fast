@@ -1,0 +1,146 @@
+{
+  "appName": {
+    "message": "Audit Fast"
+  },
+  "statusActive": {
+    "message": "Actif"
+  },
+  "statusTripped": {
+    "message": "Déclenché"
+  },
+  "runAudit": {
+    "message": "Lancer l'audit en lecture seule"
+  },
+  "hintIdle": {
+    "message": "Cliquez pour auditer l'onglet actif. Rien ne s'exécute en arrière-plan."
+  },
+  "hintRunning": {
+    "message": "Audit de la page en cours..."
+  },
+  "metricChars": {
+    "message": "Caractères"
+  },
+  "metricScripts": {
+    "message": "Scripts"
+  },
+  "metricKeys": {
+    "message": "Clés détectées"
+  },
+  "metricFrames": {
+    "message": "Cadres"
+  },
+  "seeMore": {
+    "message": "Voir plus"
+  },
+  "seeLess": {
+    "message": "Voir moins"
+  },
+  "breakerArmed": {
+    "message": "Disjoncteur : prêt"
+  },
+  "breakerTripped": {
+    "message": "Disjoncteur : déclenché"
+  },
+  "breakerMsgArmed": {
+    "message": "Prêt. Les audits ne s'exécutent qu'au clic."
+  },
+  "breakerMsgTripped": {
+    "message": "Arrêté sur « {stage} » : {message}"
+  },
+  "resetBreaker": {
+    "message": "Réinitialiser le disjoncteur"
+  },
+  "resetConfirm": {
+    "message": "Cliquez à nouveau pour confirmer"
+  },
+  "recentAudits": {
+    "message": "Audits récents"
+  },
+  "clearLog": {
+    "message": "Effacer le journal"
+  },
+  "copyReport": {
+    "message": "Copier le rapport"
+  },
+  "statRuns": {
+    "message": "Exécutions"
+  },
+  "statIssues": {
+    "message": "Problèmes"
+  },
+  "statBlocked": {
+    "message": "Bloqués"
+  },
+  "jump": {
+    "message": "Aller à l'élément"
+  },
+  "frameMain": {
+    "message": "Page principale"
+  },
+  "frameChild": {
+    "message": "iframe {n}"
+  },
+  "statusOk": {
+    "message": "OK"
+  },
+  "statusWarning": {
+    "message": "Avertissement"
+  },
+  "statusError": {
+    "message": "Erreur"
+  },
+  "statusBlocked": {
+    "message": "Bloqué"
+  },
+  "statusUnsupported": {
+    "message": "Page non prise en charge"
+  },
+  "jumpDone": {
+    "message": "Mis en surbrillance pendant 3 secondes."
+  },
+  "jumpStale": {
+    "message": "La page a changé. Relancez l'audit."
+  },
+  "jumpNotFound": {
+    "message": "L'élément n'est plus sur la page."
+  },
+  "copied": {
+    "message": "Rapport copié ({format})."
+  },
+  "copyNone": {
+    "message": "Lancez d'abord un audit."
+  },
+  "logEmpty": {
+    "message": "Aucun audit pour l'instant."
+  },
+  "blockedMsg": {
+    "message": "Le disjoncteur est déclenché. Réinitialisez-le pour relancer."
+  },
+  "unsupportedMsg": {
+    "message": "Ouvrez une page http ou https pour l'auditer."
+  },
+  "langLabel": {
+    "message": "Langue"
+  },
+  "kindOpenai": {
+    "message": "Motif de clé API (sk-)"
+  },
+  "kindGoogle": {
+    "message": "Motif de clé API (AIza)"
+  },
+  "kindGithub": {
+    "message": "Motif de jeton (ghp_)"
+  },
+  "kindLarge": {
+    "message": "Texte très long"
+  },
+  "clearDone": {
+    "message": "Journal effacé."
+  },
+  "errorGeneric": {
+    "message": "Une erreur est survenue : {message}"
+  },
+  "noFindings": {
+    "message": "Aucun problème."
+  }
+}

@@ -1,0 +1,146 @@
+{
+  "appName": {
+    "message": "Audit Fast"
+  },
+  "statusActive": {
+    "message": "सक्रिय"
+  },
+  "statusTripped": {
+    "message": "रुका हुआ"
+  },
+  "runAudit": {
+    "message": "केवल-पढ़ने वाला ऑडिट चलाएँ"
+  },
+  "hintIdle": {
+    "message": "सक्रिय टैब का ऑडिट करने के लिए क्लिक करें। पृष्ठभूमि में कुछ नहीं चलता।"
+  },
+  "hintRunning": {
+    "message": "पेज का ऑडिट हो रहा है..."
+  },
+  "metricChars": {
+    "message": "अक्षर"
+  },
+  "metricScripts": {
+    "message": "स्क्रिप्ट"
+  },
+  "metricKeys": {
+    "message": "कुंजी मिलान"
+  },
+  "metricFrames": {
+    "message": "फ़्रेम"
+  },
+  "seeMore": {
+    "message": "और देखें"
+  },
+  "seeLess": {
+    "message": "कम देखें"
+  },
+  "breakerArmed": {
+    "message": "ब्रेकर: तैयार"
+  },
+  "breakerTripped": {
+    "message": "ब्रेकर: ट्रिप हुआ"
+  },
+  "breakerMsgArmed": {
+    "message": "तैयार। ऑडिट केवल क्लिक करने पर चलता है।"
+  },
+  "breakerMsgTripped": {
+    "message": "\"{stage}\" पर रुका: {message}"
+  },
+  "resetBreaker": {
+    "message": "ब्रेकर रीसेट करें"
+  },
+  "resetConfirm": {
+    "message": "पुष्टि के लिए फिर से क्लिक करें"
+  },
+  "recentAudits": {
+    "message": "हाल के ऑडिट"
+  },
+  "clearLog": {
+    "message": "लॉग हटाएँ"
+  },
+  "copyReport": {
+    "message": "रिपोर्ट कॉपी करें"
+  },
+  "statRuns": {
+    "message": "चलाए गए"
+  },
+  "statIssues": {
+    "message": "समस्याएँ"
+  },
+  "statBlocked": {
+    "message": "अवरुद्ध"
+  },
+  "jump": {
+    "message": "एलिमेंट पर जाएँ"
+  },
+  "frameMain": {
+    "message": "मुख्य पेज"
+  },
+  "frameChild": {
+    "message": "iframe {n}"
+  },
+  "statusOk": {
+    "message": "ठीक है"
+  },
+  "statusWarning": {
+    "message": "चेतावनी"
+  },
+  "statusError": {
+    "message": "त्रुटि"
+  },
+  "statusBlocked": {
+    "message": "अवरुद्ध"
+  },
+  "statusUnsupported": {
+    "message": "असमर्थित पेज"
+  },
+  "jumpDone": {
+    "message": "3 सेकंड के लिए हाइलाइट किया गया।"
+  },
+  "jumpStale": {
+    "message": "पेज बदल गया है। ऑडिट फिर से चलाएँ।"
+  },
+  "jumpNotFound": {
+    "message": "एलिमेंट अब पेज पर नहीं है।"
+  },
+  "copied": {
+    "message": "रिपोर्ट कॉपी हुई ({format})।"
+  },
+  "copyNone": {
+    "message": "पहले ऑडिट चलाएँ।"
+  },
+  "logEmpty": {
+    "message": "अभी तक कोई ऑडिट नहीं।"
+  },
+  "blockedMsg": {
+    "message": "ब्रेकर ट्रिप है। दोबारा चलाने के लिए रीसेट करें।"
+  },
+  "unsupportedMsg": {
+    "message": "ऑडिट के लिए http या https पेज खोलें।"
+  },
+  "langLabel": {
+    "message": "भाषा"
+  },
+  "kindOpenai": {
+    "message": "API कुंजी पैटर्न (sk-)"
+  },
+  "kindGoogle": {
+    "message": "API कुंजी पैटर्न (AIza)"
+  },
+  "kindGithub": {
+    "message": "टोकन पैटर्न (ghp_)"
+  },
+  "kindLarge": {
+    "message": "बहुत लंबा टेक्स्ट"
+  },
+  "clearDone": {
+    "message": "लॉग हटा दिया गया।"
+  },
+  "errorGeneric": {
+    "message": "कुछ गलत हुआ: {message}"
+  },
+  "noFindings": {
+    "message": "कोई समस्या नहीं मिली।"
+  }
+}

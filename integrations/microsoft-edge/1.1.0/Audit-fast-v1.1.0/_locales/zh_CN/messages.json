@@ -1,0 +1,146 @@
+{
+  "appName": {
+    "message": "Audit Fast"
+  },
+  "statusActive": {
+    "message": "运行中"
+  },
+  "statusTripped": {
+    "message": "已熔断"
+  },
+  "runAudit": {
+    "message": "运行只读审计"
+  },
+  "hintIdle": {
+    "message": "点击即可审计当前标签页，不会在后台运行。"
+  },
+  "hintRunning": {
+    "message": "正在审计页面..."
+  },
+  "metricChars": {
+    "message": "字符数"
+  },
+  "metricScripts": {
+    "message": "脚本"
+  },
+  "metricKeys": {
+    "message": "密钥命中"
+  },
+  "metricFrames": {
+    "message": "框架"
+  },
+  "seeMore": {
+    "message": "查看详情"
+  },
+  "seeLess": {
+    "message": "收起详情"
+  },
+  "breakerArmed": {
+    "message": "熔断器：待命"
+  },
+  "breakerTripped": {
+    "message": "熔断器：已触发"
+  },
+  "breakerMsgArmed": {
+    "message": "就绪。仅在点击时审计。"
+  },
+  "breakerMsgTripped": {
+    "message": "在“{stage}”处停止：{message}"
+  },
+  "resetBreaker": {
+    "message": "重置熔断器"
+  },
+  "resetConfirm": {
+    "message": "再次点击以确认"
+  },
+  "recentAudits": {
+    "message": "最近审计"
+  },
+  "clearLog": {
+    "message": "清除日志"
+  },
+  "copyReport": {
+    "message": "复制报告"
+  },
+  "statRuns": {
+    "message": "运行"
+  },
+  "statIssues": {
+    "message": "问题"
+  },
+  "statBlocked": {
+    "message": "已拦截"
+  },
+  "jump": {
+    "message": "跳转到元素"
+  },
+  "frameMain": {
+    "message": "主页面"
+  },
+  "frameChild": {
+    "message": "iframe {n}"
+  },
+  "statusOk": {
+    "message": "正常"
+  },
+  "statusWarning": {
+    "message": "警告"
+  },
+  "statusError": {
+    "message": "错误"
+  },
+  "statusBlocked": {
+    "message": "已拦截"
+  },
+  "statusUnsupported": {
+    "message": "不支持的页面"
+  },
+  "jumpDone": {
+    "message": "已高亮显示 3 秒。"
+  },
+  "jumpStale": {
+    "message": "页面已变化，请重新审计。"
+  },
+  "jumpNotFound": {
+    "message": "该元素已不在页面上。"
+  },
+  "copied": {
+    "message": "报告已复制（{format}）。"
+  },
+  "copyNone": {
+    "message": "请先运行一次审计。"
+  },
+  "logEmpty": {
+    "message": "暂无审计记录。"
+  },
+  "blockedMsg": {
+    "message": "熔断器已触发，请先重置。"
+  },
+  "unsupportedMsg": {
+    "message": "请打开 http 或 https 页面再审计。"
+  },
+  "langLabel": {
+    "message": "语言"
+  },
+  "kindOpenai": {
+    "message": "API 密钥模式（sk-）"
+  },
+  "kindGoogle": {
+    "message": "API 密钥模式（AIza）"
+  },
+  "kindGithub": {
+    "message": "令牌模式（ghp_）"
+  },
+  "kindLarge": {
+    "message": "文本过长"
+  },
+  "clearDone": {
+    "message": "日志已清除。"
+  },
+  "errorGeneric": {
+    "message": "出现错误：{message}"
+  },
+  "noFindings": {
+    "message": "没有发现问题。"
+  }
+}

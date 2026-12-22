@@ -1,0 +1,146 @@
+{
+  "appName": {
+    "message": "Audit Fast"
+  },
+  "statusActive": {
+    "message": "動作中"
+  },
+  "statusTripped": {
+    "message": "停止中"
+  },
+  "runAudit": {
+    "message": "読み取り専用の監査を実行"
+  },
+  "hintIdle": {
+    "message": "クリックで現在のタブを監査します。バックグラウンドでは何も実行されません。"
+  },
+  "hintRunning": {
+    "message": "ページを監査中..."
+  },
+  "metricChars": {
+    "message": "文字数"
+  },
+  "metricScripts": {
+    "message": "スクリプト"
+  },
+  "metricKeys": {
+    "message": "キー検出"
+  },
+  "metricFrames": {
+    "message": "フレーム"
+  },
+  "seeMore": {
+    "message": "詳細を表示"
+  },
+  "seeLess": {
+    "message": "詳細を閉じる"
+  },
+  "breakerArmed": {
+    "message": "ブレーカー：待機中"
+  },
+  "breakerTripped": {
+    "message": "ブレーカー：作動"
+  },
+  "breakerMsgArmed": {
+    "message": "準備完了。監査はクリックしたときだけ実行されます。"
+  },
+  "breakerMsgTripped": {
+    "message": "「{stage}」で停止しました：{message}"
+  },
+  "resetBreaker": {
+    "message": "ブレーカーをリセット"
+  },
+  "resetConfirm": {
+    "message": "もう一度クリックして確定"
+  },
+  "recentAudits": {
+    "message": "最近の監査"
+  },
+  "clearLog": {
+    "message": "ログを消去"
+  },
+  "copyReport": {
+    "message": "レポートをコピー"
+  },
+  "statRuns": {
+    "message": "実行"
+  },
+  "statIssues": {
+    "message": "問題"
+  },
+  "statBlocked": {
+    "message": "ブロック"
+  },
+  "jump": {
+    "message": "要素へ移動"
+  },
+  "frameMain": {
+    "message": "メインページ"
+  },
+  "frameChild": {
+    "message": "iframe {n}"
+  },
+  "statusOk": {
+    "message": "正常"
+  },
+  "statusWarning": {
+    "message": "警告"
+  },
+  "statusError": {
+    "message": "エラー"
+  },
+  "statusBlocked": {
+    "message": "ブロック"
+  },
+  "statusUnsupported": {
+    "message": "非対応のページ"
+  },
+  "jumpDone": {
+    "message": "3秒間ハイライトしました。"
+  },
+  "jumpStale": {
+    "message": "ページが変わりました。監査をやり直してください。"
+  },
+  "jumpNotFound": {
+    "message": "要素がページ上にもうありません。"
+  },
+  "copied": {
+    "message": "レポートをコピーしました（{format}）。"
+  },
+  "copyNone": {
+    "message": "先に監査を実行してください。"
+  },
+  "logEmpty": {
+    "message": "まだ監査はありません。"
+  },
+  "blockedMsg": {
+    "message": "ブレーカーが作動中です。リセットしてから再実行してください。"
+  },
+  "unsupportedMsg": {
+    "message": "監査するには http または https のページを開いてください。"
+  },
+  "langLabel": {
+    "message": "言語"
+  },
+  "kindOpenai": {
+    "message": "APIキーのパターン（sk-）"
+  },
+  "kindGoogle": {
+    "message": "APIキーのパターン（AIza）"
+  },
+  "kindGithub": {
+    "message": "トークンのパターン（ghp_）"
+  },
+  "kindLarge": {
+    "message": "非常に長いテキスト"
+  },
+  "clearDone": {
+    "message": "ログを消去しました。"
+  },
+  "errorGeneric": {
+    "message": "問題が発生しました：{message}"
+  },
+  "noFindings": {
+    "message": "問題は見つかりませんでした。"
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "name": "audit-fast",
+  "displayName": "Audit Fast",
+  "version": "1.0.0",
+  "description": "Fast, read-only audit plugin for Antigravity CLI with runtime browser blocking, 15s shell timeout enforcement, and a 1-failure circuit breaker.",
+  "license": "MIT",
+  "author": "Curreg",
+  "logo": "assets/icon.svg",
+  "keywords": [
+    "audit",
+    "read-only",
+    "guard",
+    "circuit-breaker",
+    "antigravity",
+    "hooks",
+    "fail-fast"
+  ]
+}

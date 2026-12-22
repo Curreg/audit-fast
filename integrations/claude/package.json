@@ -1,0 +1,9 @@
+{
+  "name": "audit-fast",
+  "version": "0.1.1",
+  "description": "Read-only audit & cross-check, token-efficient, without retry loop",
+  "type": "module",
+  "main": "server/index.js",
+  "author": "Curreg",
+  "license": "MIT"
+}

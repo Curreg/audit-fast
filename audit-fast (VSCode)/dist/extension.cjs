@@ -7665,13 +7665,17 @@ function isLocalPathLike(value) {
   if (candidate.startsWith("./") || candidate.startsWith("../")) return true;
   return /[\\/]/.test(candidate) && /\.[A-Za-z0-9]{1,10}$/.test(candidate);
 }
+function isEscaped(text, offset) {
+  let backslashes = 0;
+  for (let index = offset - 1; index >= 0 && text[index] === "\\"; index -= 1) backslashes += 1;
+  return backslashes % 2 === 1;
+}
 function markdownReferences(text) {
   const results = [];
   const pattern = /!?\[[^\]]*\]\(\s*(?:<([^>]+)>|([^\s)]+))[^)]*\)/g;
   for (const match of text.matchAll(pattern)) {
     const offset = match.index ?? 0;
-    const precedingBackslashes = text.slice(0, offset).match(/\\*$/)[0].length;
-    results.push({ target: match[1] ?? match[2], offset, image: match[0].startsWith("!") && precedingBackslashes % 2 === 0 });
+    results.push({ target: match[1] ?? match[2], offset, image: match[0].startsWith("!") && !isEscaped(text, offset) });
   }
   return results;
 }

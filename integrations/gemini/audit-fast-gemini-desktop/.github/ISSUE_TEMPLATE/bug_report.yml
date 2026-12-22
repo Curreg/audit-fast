@@ -1,0 +1,35 @@
+name: Bug Report
+description: Report an unclear instruction, broken link, JSON/SVG error, or misleading guardrail claim.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: Please strip any API keys, tokens, or personal OS file paths before submitting.
+  - type: textarea
+    id: summary
+    attributes:
+      label: What happened?
+      description: Describe the issue and expected behavior.
+    validations:
+      required: true
+  - type: dropdown
+    id: surface
+    attributes:
+      label: Where did you use Audit Fast?
+      options:
+        - Gemini Desktop / Web (Gem)
+        - Gemini Desktop (single chat attachment)
+        - Desktop IDE reading AGENTS.md / GEMINI.md
+        - GitHub repo / Release ZIP
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Loaded file ...
+        2. Sent prompt ...
+        3. Observed result ...
+    validations:
+      required: true

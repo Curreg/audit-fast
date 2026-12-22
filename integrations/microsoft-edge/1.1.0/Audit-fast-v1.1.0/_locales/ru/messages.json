@@ -1,0 +1,146 @@
+{
+  "appName": {
+    "message": "Audit Fast"
+  },
+  "statusActive": {
+    "message": "Активно"
+  },
+  "statusTripped": {
+    "message": "Сработал"
+  },
+  "runAudit": {
+    "message": "Запустить аудит (только чтение)"
+  },
+  "hintIdle": {
+    "message": "Нажмите, чтобы проверить активную вкладку. В фоне ничего не запускается."
+  },
+  "hintRunning": {
+    "message": "Проверка страницы..."
+  },
+  "metricChars": {
+    "message": "Символов"
+  },
+  "metricScripts": {
+    "message": "Скриптов"
+  },
+  "metricKeys": {
+    "message": "Совпадений ключей"
+  },
+  "metricFrames": {
+    "message": "Фреймов"
+  },
+  "seeMore": {
+    "message": "Подробнее"
+  },
+  "seeLess": {
+    "message": "Свернуть"
+  },
+  "breakerArmed": {
+    "message": "Предохранитель: готов"
+  },
+  "breakerTripped": {
+    "message": "Предохранитель: сработал"
+  },
+  "breakerMsgArmed": {
+    "message": "Готово. Аудит запускается только по нажатию."
+  },
+  "breakerMsgTripped": {
+    "message": "Остановлено на «{stage}»: {message}"
+  },
+  "resetBreaker": {
+    "message": "Сбросить предохранитель"
+  },
+  "resetConfirm": {
+    "message": "Нажмите ещё раз для подтверждения"
+  },
+  "recentAudits": {
+    "message": "Последние проверки"
+  },
+  "clearLog": {
+    "message": "Очистить журнал"
+  },
+  "copyReport": {
+    "message": "Копировать отчёт"
+  },
+  "statRuns": {
+    "message": "Запусков"
+  },
+  "statIssues": {
+    "message": "Проблем"
+  },
+  "statBlocked": {
+    "message": "Заблокировано"
+  },
+  "jump": {
+    "message": "Перейти к элементу"
+  },
+  "frameMain": {
+    "message": "Основная страница"
+  },
+  "frameChild": {
+    "message": "iframe {n}"
+  },
+  "statusOk": {
+    "message": "ОК"
+  },
+  "statusWarning": {
+    "message": "Предупреждение"
+  },
+  "statusError": {
+    "message": "Ошибка"
+  },
+  "statusBlocked": {
+    "message": "Заблокировано"
+  },
+  "statusUnsupported": {
+    "message": "Страница не поддерживается"
+  },
+  "jumpDone": {
+    "message": "Подсвечено на 3 секунды."
+  },
+  "jumpStale": {
+    "message": "Страница изменилась. Запустите аудит снова."
+  },
+  "jumpNotFound": {
+    "message": "Элемент больше не находится на странице."
+  },
+  "copied": {
+    "message": "Отчёт скопирован ({format})."
+  },
+  "copyNone": {
+    "message": "Сначала запустите аудит."
+  },
+  "logEmpty": {
+    "message": "Проверок пока нет."
+  },
+  "blockedMsg": {
+    "message": "Предохранитель сработал. Сбросьте его, чтобы запустить снова."
+  },
+  "unsupportedMsg": {
+    "message": "Откройте страницу http или https для проверки."
+  },
+  "langLabel": {
+    "message": "Язык"
+  },
+  "kindOpenai": {
+    "message": "Шаблон API-ключа (sk-)"
+  },
+  "kindGoogle": {
+    "message": "Шаблон API-ключа (AIza)"
+  },
+  "kindGithub": {
+    "message": "Шаблон токена (ghp_)"
+  },
+  "kindLarge": {
+    "message": "Очень большой текст"
+  },
+  "clearDone": {
+    "message": "Журнал очищен."
+  },
+  "errorGeneric": {
+    "message": "Что-то пошло не так: {message}"
+  },
+  "noFindings": {
+    "message": "Проблем не найдено."
+  }
+}

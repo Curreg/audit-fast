@@ -1,0 +1,1305 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark" data-mode="beginner">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none';" />
+  <title>Audit Fast — Antigravity CLI Guide</title>
+  <style>
+    :root {
+      --bg: #0c111e;
+      --bg-elev: #131a2c;
+      --bg-soft: #1a233a;
+      --border: #273352;
+      --text: #eef2fa;
+      --text-muted: #9eb0d0;
+      --accent: #70c6d9;
+      --accent-strong: #6172fb;
+      --accent-deep: #4d62e1;
+      --accent-soft: rgba(97, 114, 251, 0.16);
+      --ok: #2dd4bf;
+      --ok-soft: rgba(45, 212, 191, 0.14);
+      --warn: #fbbf24;
+      --warn-soft: rgba(251, 191, 36, 0.14);
+      --code-bg: #090d18;
+      --shadow: 0 14px 36px rgba(0, 0, 0, 0.34);
+      --radius: 16px;
+    }
+
+    html[data-theme="light"] {
+      --bg: #f6f8fc;
+      --bg-elev: #ffffff;
+      --bg-soft: #edf1f8;
+      --border: #d5dfef;
+      --text: #151f33;
+      --text-muted: #4b5c78;
+      --accent: #0f768c;
+      --accent-strong: #4d62e1;
+      --accent-deep: #3d51c9;
+      --accent-soft: rgba(77, 98, 225, 0.1);
+      --ok: #0f766e;
+      --ok-soft: rgba(15, 118, 110, 0.1);
+      --warn: #b45309;
+      --warn-soft: rgba(180, 83, 9, 0.1);
+      --code-bg: #f1f5fb;
+      --shadow: 0 10px 28px rgba(21, 31, 51, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+
+    html {
+      font-size: 16px;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .progress-track {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 3px;
+      z-index: 100;
+      background: transparent;
+    }
+
+    .progress-bar {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, var(--ok), var(--accent), var(--accent-strong));
+      transition: width 0.08s linear;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      background: var(--bg-elev);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 880px;
+      margin: 0 auto;
+      padding: 0.65rem 1.15rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.65rem;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
+      color: var(--text);
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.96rem;
+    }
+
+    .brand svg {
+      width: 28px;
+      height: 28px;
+      flex-shrink: 0;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .seg {
+      display: inline-flex;
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 2px;
+    }
+
+    .seg button, .ctrl-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 0.3rem 0.65rem;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .seg button:hover, .ctrl-btn:hover {
+      color: var(--text);
+    }
+
+    .seg button.active {
+      background: var(--accent-strong);
+      color: #ffffff;
+    }
+
+    .ctrl-btn {
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    .ctrl-btn:hover {
+      border-color: var(--accent);
+    }
+
+    button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .wrap {
+      max-width: 880px;
+      margin: 0 auto;
+      padding: 2.2rem 1.15rem 4rem;
+    }
+
+    .hero {
+      padding-bottom: 1.8rem;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 2.2rem;
+    }
+
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin-bottom: 0.9rem;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      padding: 0.25rem 0.68rem;
+      border-radius: 999px;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid var(--border);
+    }
+
+    .pill.ok {
+      color: var(--ok);
+      background: var(--ok-soft);
+    }
+
+    h1 {
+      margin: 0 0 0.65rem;
+      font-size: clamp(1.75rem, 3.8vw, 2.35rem);
+      line-height: 1.18;
+      letter-spacing: -0.025em;
+    }
+
+    .lead {
+      margin: 0 0 1rem;
+      font-size: 1.06rem;
+      color: var(--text-muted);
+      max-width: 64ch;
+    }
+
+    .analogy-box {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--ok);
+      border-radius: 12px;
+      padding: 0.95rem 1.1rem;
+      margin-bottom: 1.35rem;
+      font-size: 0.95rem;
+      color: var(--text-muted);
+    }
+
+    .analogy-box strong {
+      color: var(--text);
+    }
+
+    .quickstart-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.85rem;
+      margin-bottom: 1.2rem;
+    }
+
+    .qs-card {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1rem 1.05rem;
+      box-shadow: var(--shadow);
+    }
+
+    .qs-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 26px;
+      height: 26px;
+      border-radius: 999px;
+      background: var(--accent-strong);
+      color: #ffffff;
+      font-size: 0.82rem;
+      font-weight: 700;
+      margin-bottom: 0.55rem;
+    }
+
+    .qs-card h3 {
+      margin: 0 0 0.3rem;
+      font-size: 0.98rem;
+    }
+
+    .qs-card p {
+      margin: 0;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    .mini-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin-top: 1.1rem;
+    }
+
+    .mini-nav a {
+      font-size: 0.83rem;
+      font-weight: 600;
+      color: var(--text);
+      text-decoration: none;
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      padding: 0.38rem 0.78rem;
+      border-radius: 10px;
+    }
+
+    .mini-nav a:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    section {
+      margin-bottom: 2.6rem;
+      scroll-margin-top: 4.5rem;
+    }
+
+    h2 {
+      margin: 0 0 0.3rem;
+      font-size: 1.38rem;
+      letter-spacing: -0.015em;
+    }
+
+    .sec-sub {
+      margin: 0 0 1.15rem;
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    .card {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem 1.35rem;
+      margin-bottom: 1rem;
+      box-shadow: var(--shadow);
+    }
+
+    .card h3 {
+      margin: 0 0 0.45rem;
+      font-size: 1.05rem;
+    }
+
+    .card p {
+      margin: 0 0 0.65rem;
+      color: var(--text-muted);
+    }
+
+    .card p:last-child {
+      margin-bottom: 0;
+    }
+
+    .diagram-wrap {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.15rem;
+      box-shadow: var(--shadow);
+      overflow-x: auto;
+    }
+
+    .diagram-wrap svg {
+      display: block;
+      width: 100%;
+      max-width: 820px;
+      height: auto;
+      margin: 0 auto;
+    }
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.87em;
+      background: var(--bg-soft);
+      color: var(--accent);
+      padding: 0.1rem 0.36rem;
+      border-radius: 6px;
+    }
+
+    .code-box {
+      position: relative;
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.9rem 4.8rem 0.9rem 1rem;
+      margin-top: 0.7rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.83rem;
+      line-height: 1.55;
+      color: var(--text);
+      overflow-x: auto;
+      white-space: pre;
+    }
+
+    .copy-btn {
+      position: absolute;
+      top: 0.55rem;
+      right: 0.55rem;
+      border: 1px solid var(--border);
+      background: var(--bg-soft);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 0.28rem 0.64rem;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .copy-btn:hover {
+      border-color: var(--accent);
+    }
+
+    .copy-btn.copied {
+      border-color: var(--ok);
+      color: var(--ok);
+    }
+
+    .note {
+      background: var(--warn-soft);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--warn);
+      border-radius: 10px;
+      padding: 0.72rem 0.95rem;
+      margin-top: 0.8rem;
+      font-size: 0.89rem;
+      color: var(--text);
+    }
+
+    .steps-list {
+      margin: 0.5rem 0 0;
+      padding-left: 1.25rem;
+      color: var(--text-muted);
+    }
+
+    .steps-list li {
+      margin-bottom: 0.45rem;
+    }
+
+    .steps-list strong {
+      color: var(--text);
+    }
+
+    html[data-mode="beginner"] .dev-only {
+      display: none;
+    }
+
+    details {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.85rem 1.05rem;
+      margin-bottom: 0.7rem;
+    }
+
+    summary {
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.95rem;
+      color: var(--text);
+      list-style: none;
+    }
+
+    summary::-webkit-details-marker {
+      display: none;
+    }
+
+    summary::before {
+      content: "+ ";
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    details[open] summary::before {
+      content: "− ";
+    }
+
+    .detail-body {
+      margin-top: 0.65rem;
+      font-size: 0.92rem;
+      color: var(--text-muted);
+      border-top: 1px dashed var(--border);
+      padding-top: 0.65rem;
+    }
+
+    .check-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.65rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .check-meta {
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+    }
+
+    .check-count {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--ok);
+    }
+
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.7rem;
+      padding: 0.65rem 0.7rem;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    .check-item:hover {
+      background: var(--bg-soft);
+    }
+
+    .check-item input[type="checkbox"] {
+      width: 1.08rem;
+      height: 1.08rem;
+      margin-top: 0.22rem;
+      accent-color: var(--ok);
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    .check-item.done .check-text {
+      color: var(--text-muted);
+      text-decoration: line-through;
+    }
+
+    .search-row {
+      margin-bottom: 0.85rem;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 0.65rem 0.9rem;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-elev);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.92rem;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--bg-elev);
+      box-shadow: var(--shadow);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+      min-width: 580px;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 0.68rem 0.85rem;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    th {
+      background: var(--bg-soft);
+      color: var(--text);
+      font-size: 0.79rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    td {
+      color: var(--text-muted);
+    }
+
+    .trust-pill {
+      display: inline-block;
+      font-size: 0.73rem;
+      font-weight: 700;
+      color: var(--ok);
+      background: var(--ok-soft);
+      padding: 0.16rem 0.5rem;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding-top: 1.25rem;
+      margin-top: 2rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 0.6rem;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    footer a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    footer a:hover {
+      text-decoration: underline;
+    }
+
+    @media (max-width: 720px) {
+      .quickstart-grid {
+        grid-template-columns: 1fr;
+      }
+      .topbar-inner {
+        padding: 0.6rem 0.9rem;
+      }
+      .wrap {
+        padding: 1.5rem 0.9rem 3rem;
+      }
+      .code-box {
+        padding-right: 1rem;
+        padding-top: 2.4rem;
+      }
+    }
+
+    @media print {
+      .progress-track, .topbar, .copy-btn, .search-row, #resetChecklist {
+        display: none !important;
+      }
+      body {
+        background: #ffffff;
+        color: #111827;
+      }
+      .card, .diagram-wrap, .qs-card, .table-wrap, details {
+        box-shadow: none;
+        border-color: #cbd5e1;
+        background: #ffffff;
+        break-inside: avoid;
+      }
+      .dev-only {
+        display: block !important;
+      }
+      a {
+        color: #111827;
+        text-decoration: underline;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="progress-track" aria-hidden="true"><div class="progress-bar" id="progressBar"></div></div>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#top">
+        <svg viewBox="0 0 128 128" fill="none" aria-hidden="true">
+          <rect x="6" y="6" width="116" height="116" rx="28" fill="#0f1526"/>
+          <g transform="translate(14,14) scale(2.7778)">
+            <path d="M5.98,28.17c-.53-.61-.85-1.4-.85-2.27V7.51c0-1.91,1.55-3.46,3.46-3.46h11.3c1.16,0,2.19.58,2.82,1.46" stroke="#b5e2f8" stroke-width="2" stroke-linecap="round"/>
+            <path d="M26.42,30.2c-.6,1.04-1.72,1.74-3,1.74h-11.3c-1.91,0-3.46-1.55-3.46-3.46v-5.1" stroke="#b5e2f8" stroke-width="2" stroke-linecap="round"/>
+            <ellipse cx="18.75" cy="17.22" rx="7.95" ry="8" fill="#0f1526" stroke="#6172fb" stroke-width="2.8"/>
+            <path d="M24.49,23.2l7.46,7.46" stroke="#4d62e1" stroke-width="3" stroke-linecap="round"/>
+            <path d="M15.58,18.79l1.5-4.25c.25-.71.92-1.19,1.68-1.19h0c.75,0,1.43.48,1.68,1.19l1.49,4.23c.4,1.14-.44,2.33-1.65,2.33h0c-.07-.79-.73-1.4-1.52-1.4-.79,0-1.47.61-1.54,1.4h0c-1.19,0-2.03-1.18-1.63-2.31ZM18.75,18.44h0c.39,0,.67-.37.56-.75l-.56-1.93-.57,1.93c-.11.38.17.75.56.75Z" fill="#70c6d9"/>
+          </g>
+        </svg>
+        <span>Audit Fast</span>
+      </a>
+      <div class="controls">
+        <div class="seg" role="group" aria-label="View mode">
+          <button type="button" id="modeBeginner" class="active" data-i18n="modeBeginner">Beginner</button>
+          <button type="button" id="modeDev" data-i18n="modeDev">Developer</button>
+        </div>
+        <div class="seg" role="group" aria-label="Language">
+          <button type="button" id="langEn" class="active">EN</button>
+          <button type="button" id="langId">ID</button>
+        </div>
+        <button type="button" class="ctrl-btn" id="themeToggle" data-i18n="themeLight">Light</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap" id="top">
+    <section class="hero">
+      <div class="badge-row">
+        <span class="pill" data-i18n="pillPlugin">Antigravity CLI Native Plugin</span>
+        <span class="pill ok" data-i18n="pillOffline">Zero Network · Zero Deps</span>
+      </div>
+      <h1 data-i18n="heroTitle">Fast, safe audits without AI retry loops</h1>
+      <p class="lead" data-i18n="heroLead">Audit Fast keeps Antigravity CLI focused on reading files first, capping shell timeouts at 15 seconds, and stopping after one error.</p>
+      <div class="analogy-box">
+        <strong data-i18n="analogyLabel">Simple picture:</strong>
+        <span data-i18n="analogyText">Think of it as an auto-brake on a car. If one shell command fails or stalls, the plugin taps the brake immediately so the AI stops wasting your quota.</span>
+      </div>
+
+      <div class="quickstart-grid">
+        <div class="qs-card">
+          <div class="qs-num">1</div>
+          <h3 data-i18n="qs1Title">Check plugin</h3>
+          <p data-i18n="qs1Text">Run one validate command to confirm every file matches Antigravity CLI.</p>
+        </div>
+        <div class="qs-card">
+          <div class="qs-num">2</div>
+          <h3 data-i18n="qs2Title">Install locally</h3>
+          <p data-i18n="qs2Text">Point Antigravity CLI to this folder. No packages or downloads needed.</p>
+        </div>
+        <div class="qs-card">
+          <div class="qs-num">3</div>
+          <h3 data-i18n="qs3Title">Audit safely</h3>
+          <p data-i18n="qs3Text">Browser tools stay blocked, timeouts cap at 15s, and 1 failure stops retries.</p>
+        </div>
+      </div>
+
+      <nav class="mini-nav" aria-label="Section navigation">
+        <a href="#flow" data-i18n="navFlow">How It Works</a>
+        <a href="#install" data-i18n="navInstall">Install &amp; Test</a>
+        <a href="#github" data-i18n="navGithub">GitHub &amp; Pages</a>
+        <a href="#checklist" data-i18n="navChecklist">Checklist</a>
+        <a href="#files" data-i18n="navFiles">File Trust</a>
+        <a href="#faq" data-i18n="navFaq">FAQ</a>
+      </nav>
+    </section>
+
+    <section id="flow">
+      <h2 data-i18n="flowTitle">How the guard protects every turn</h2>
+      <p class="sec-sub" data-i18n="flowSub">Light read tools run first. Shell commands pass three fast checks before running.</p>
+      <div class="diagram-wrap">
+        <svg viewBox="0 0 820 230" role="img" aria-label="Audit Fast workflow diagram showing read order, timeout cap, and 1-failure auto-brake">
+          <rect x="8" y="8" width="804" height="214" rx="16" fill="#0f1526" stroke="#273352" stroke-width="1.5"/>
+          <text x="28" y="34" fill="#9eb0d0" font-size="12" font-weight="700" letter-spacing="1">AUDIT FAST FLOW · ANTIGRAVITY CLI</text>
+
+          <rect x="28" y="54" width="160" height="72" rx="12" fill="#17213a" stroke="#70c6d9" stroke-width="1.8"/>
+          <text x="108" y="80" text-anchor="middle" fill="#eef2fa" font-size="13" font-weight="700">1. Read First</text>
+          <text x="108" y="99" text-anchor="middle" fill="#9eb0d0" font-size="11">File &amp; search tools</text>
+          <text x="108" y="114" text-anchor="middle" fill="#70c6d9" font-size="10">Batched in parallel</text>
+
+          <line x1="188" y1="90" x2="218" y2="90" stroke="#70c6d9" stroke-width="2"/>
+          <polygon points="218,84 228,90 218,96" fill="#70c6d9"/>
+
+          <rect x="228" y="54" width="160" height="72" rx="12" fill="#17213a" stroke="#6172fb" stroke-width="1.8"/>
+          <text x="308" y="80" text-anchor="middle" fill="#eef2fa" font-size="13" font-weight="700">2. Context MCP</text>
+          <text x="308" y="99" text-anchor="middle" fill="#9eb0d0" font-size="11">Memory / graph (opt.)</text>
+          <text x="308" y="114" text-anchor="middle" fill="#9eb0d0" font-size="10">Before raw shell</text>
+
+          <line x1="388" y1="90" x2="418" y2="90" stroke="#6172fb" stroke-width="2"/>
+          <polygon points="418,84 428,90 418,96" fill="#6172fb"/>
+
+          <rect x="428" y="54" width="176" height="72" rx="12" fill="#17213a" stroke="#2dd4bf" stroke-width="1.8"/>
+          <text x="516" y="78" text-anchor="middle" fill="#eef2fa" font-size="13" font-weight="700">3. Shell Gate</text>
+          <text x="516" y="96" text-anchor="middle" fill="#2dd4bf" font-size="11">Timeout: 1–15,000 ms</text>
+          <text x="516" y="112" text-anchor="middle" fill="#9eb0d0" font-size="10">No background · No GUI</text>
+
+          <line x1="604" y1="90" x2="634" y2="90" stroke="#fbbf24" stroke-width="2"/>
+          <polygon points="634,84 644,90 634,96" fill="#fbbf24"/>
+
+          <rect x="644" y="54" width="148" height="72" rx="12" fill="#272017" stroke="#fbbf24" stroke-width="1.8"/>
+          <text x="718" y="78" text-anchor="middle" fill="#eef2fa" font-size="13" font-weight="700">4. Auto-Brake</text>
+          <text x="718" y="96" text-anchor="middle" fill="#fbbf24" font-size="11">1 failure = STOP</text>
+          <text x="718" y="112" text-anchor="middle" fill="#9eb0d0" font-size="10">Resets next user turn</text>
+
+          <rect x="28" y="148" width="764" height="54" rx="10" fill="#12192d" stroke="#273352" stroke-width="1"/>
+          <text x="48" y="171" fill="#70c6d9" font-size="11.5" font-weight="700">Blocked always:</text>
+          <text x="150" y="171" fill="#eef2fa" font-size="11.5">browser_* / computer_* / cua* / gui_*  ·  IsDaemon / run_in_background  ·  missing or &gt;15s timeout</text>
+          <text x="48" y="190" fill="#2dd4bf" font-size="11" font-weight="700">Privacy note:</text>
+          <text x="135" y="190" fill="#9eb0d0" font-size="11">Only a SHA-256 session hash + {"halted":true} flag touches os.tmpdir(). Auto-cleaned after 24h.</text>
+        </svg>
+      </div>
+    </section>
+
+    <section id="install">
+      <h2 data-i18n="installTitle">Install &amp; verify in Antigravity CLI</h2>
+      <p class="sec-sub" data-i18n="installSub">Works on Windows, macOS, and Linux with Node.js 18 or newer.</p>
+
+      <div class="card">
+        <h3 data-i18n="localInstallTitle">Option A — Local folder install</h3>
+        <p data-i18n="localInstallDesc">Validate the folder first, then install it directly into Antigravity CLI.</p>
+        <div class="code-box"><button type="button" class="copy-btn" data-copy="cmdValidate">Copy</button><span id="cmdValidate">agy plugin validate "./audit-fast (Antigravity CLI)" --strict
+agy plugin install "./audit-fast (Antigravity CLI)"</span></div>
+      </div>
+
+      <div class="card">
+        <h3 data-i18n="testTitle">Quick verification test</h3>
+        <p data-i18n="testDesc">Run all unit tests without installing anything.</p>
+        <div class="code-box"><button type="button" class="copy-btn" data-copy="cmdTest">Copy</button><span id="cmdTest">node --test "./audit-fast (Antigravity CLI)/scripts/guard.test.mjs"</span></div>
+        <p style="margin-top:0.8rem;" data-i18n="promptTestDesc">Then paste this test prompt into Antigravity CLI:</p>
+        <div class="code-box"><button type="button" class="copy-btn" data-copy="cmdPrompt">Copy</button><span id="cmdPrompt">Audit this folder read-only. Make zero edits, do not use browser tools, keep any command timeout at 10000 ms, and end with the [audit-fast] receipt line.</span></div>
+      </div>
+
+      <div class="card">
+        <h3 data-i18n="uninstallTitle">Clean uninstall</h3>
+        <p data-i18n="uninstallDesc">Remove the plugin cleanly at any time.</p>
+        <div class="code-box"><button type="button" class="copy-btn" data-copy="cmdUninstall">Copy</button><span id="cmdUninstall">agy plugin disable audit-fast
+agy plugin uninstall audit-fast</span></div>
+      </div>
+
+      <details class="dev-only" id="devSpecs">
+        <summary data-i18n="devSpecsSummary">Developer details: Antigravity CLI 1.6.1 hook contract &amp; optional MCP</summary>
+        <div class="detail-body">
+          <p><strong>Verified native layout:</strong> <code>plugin.json</code> and <code>hooks.json</code> sit at the plugin root. Native plugins do not stage <code>hooks/hooks.json</code>.</p>
+          <p><strong>Blocking rule:</strong> Non-zero exit codes fail open in Antigravity CLI user hooks. <code>scripts/guard.mjs</code> exits <code>0</code> and writes strict camelCase protojson <code>{"decision":"deny","reason":"..."}</code> to stdout.</p>
+          <p><strong>Turn reset:</strong> Resets on <code>SessionStart</code> and on <code>PreInvocation</code> only when <code>invocationNum === 0</code>, keeping mid-turn failures halted.</p>
+          <p><strong>Timeout override:</strong> Set environment variable <code>AUDIT_FAST_MAX_TIMEOUT_MS</code> to change the default <code>15000</code> ms limit.</p>
+          <p><strong>Optional MCP snippet:</strong> Copy the block inside <code>mcp_config.snippet.json</code> into your <code>mcp_config.json</code> only if you want <code>@curreg/audit-fast-mcp-server</code> (5 read-only tools + 2 prompts).</p>
+          <div class="code-box"><button type="button" class="copy-btn" data-copy="cmdMcp">Copy</button><span id="cmdMcp">{
+  "mcpServers": {
+    "audit-fast": {
+      "command": "npx",
+      "args": ["-y", "@curreg/audit-fast-mcp-server"],
+      "env": {}
+    }
+  }
+}</span></div>
+        </div>
+      </details>
+    </section>
+
+    <section id="github">
+      <h2 data-i18n="githubTitle">Upload to GitHub &amp; publish live guide</h2>
+      <p class="sec-sub" data-i18n="githubSub">Share this plugin publicly and host this guide free over HTTPS.</p>
+
+      <div class="card">
+        <h3 data-i18n="dragTitle">Drag-and-drop into a GitHub monorepo</h3>
+        <ol class="steps-list">
+          <li data-i18n="dragStep1">Open your repo root on GitHub and click Add file → Upload files.</li>
+          <li data-i18n="dragStep2">Drag the whole folder audit-fast (Antigravity CLI) into the drop zone. Avoid double-nesting.</li>
+          <li data-i18n="dragStep3">Stay under 100 files — browser upload allows up to 100 files at once. This plugin has 13 files.</li>
+          <li data-i18n="dragStep4">Commit directly with a short note like Add Antigravity CLI Audit Fast plugin.</li>
+        </ol>
+        <div class="code-box"><button type="button" class="copy-btn" data-copy="cmdGitInstall">Copy</button><span id="cmdGitInstall">agy plugin install "https://github.com/&lt;owner&gt;/&lt;repo&gt;/tree/&lt;branch&gt;/audit-fast%20(Antigravity%20CLI)"</span></div>
+      </div>
+
+      <div class="card">
+        <h3 data-i18n="pagesTitle">Publish index.html with free GitHub Pages</h3>
+        <ol class="steps-list">
+          <li data-i18n="pagesStep1">Open your repository on GitHub and go to Settings → Pages.</li>
+          <li data-i18n="pagesStep2">Under Build and deployment, pick Deploy from a branch.</li>
+          <li data-i18n="pagesStep3">Select main and folder / (root), then click Save.</li>
+          <li data-i18n="pagesStep4">Wait ~1 minute, then open your HTTPS URL ending in /audit-fast%20(Antigravity%20CLI)/index.html.</li>
+        </ol>
+      </div>
+    </section>
+
+    <section id="checklist">
+      <div class="check-head">
+        <div>
+          <h2 data-i18n="checkTitle">Setup &amp; publish checklist</h2>
+          <p class="sec-sub" style="margin-bottom:0;" data-i18n="checkSub">Tick items as you go. Saved only inside your browser.</p>
+        </div>
+        <div class="check-meta">
+          <span class="check-count" id="checkCount">0 / 6</span>
+          <button type="button" class="ctrl-btn" id="resetChecklist" data-i18n="resetBtn">Reset</button>
+        </div>
+      </div>
+      <div class="card" id="checklistCard">
+        <label class="check-item"><input type="checkbox" data-check="node" /><span class="check-text" data-i18n="chk1">Confirm Node.js 18+ is installed (node --version).</span></label>
+        <label class="check-item"><input type="checkbox" data-check="test" /><span class="check-text" data-i18n="chk2">Run node --test and see all guard tests pass.</span></label>
+        <label class="check-item"><input type="checkbox" data-check="validate" /><span class="check-text" data-i18n="chk3">Run agy plugin validate --strict with zero errors.</span></label>
+        <label class="check-item"><input type="checkbox" data-check="install" /><span class="check-text" data-i18n="chk4">Install locally with agy plugin install and test one prompt.</span></label>
+        <label class="check-item"><input type="checkbox" data-check="upload" /><span class="check-text" data-i18n="chk5">Upload folder to GitHub without double-nesting (13 files total).</span></label>
+        <label class="check-item"><input type="checkbox" data-check="pages" /><span class="check-text" data-i18n="chk6">Enable GitHub Pages and verify the live HTTPS guide link.</span></label>
+      </div>
+    </section>
+
+    <section id="files">
+      <h2 data-i18n="filesTitle">File transparency &amp; security trust</h2>
+      <p class="sec-sub" data-i18n="filesSub">Every file in this folder is plain text. No hidden binaries or trackers.</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th data-i18n="thFile">File</th>
+              <th data-i18n="thPurpose">Purpose</th>
+              <th data-i18n="thCheck">Safety Check</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><code><a href="plugin.json">plugin.json</a></code></td><td>Native plugin manifest &amp; metadata</td><td><span class="trust-pill">JSON only · 0 deps</span></td></tr>
+            <tr><td><code><a href="hooks.json">hooks.json</a></code></td><td>Root lifecycle hook wiring</td><td><span class="trust-pill">No external URLs</span></td></tr>
+            <tr><td><code><a href="scripts/guard.mjs">scripts/guard.mjs</a></code></td><td>Runtime browser/timeout/breaker guard</td><td><span class="trust-pill">0 net · 0 deps · hashed state</span></td></tr>
+            <tr><td><code><a href="scripts/guard.test.mjs">scripts/guard.test.mjs</a></code></td><td>Built-in unit tests for every rule</td><td><span class="trust-pill">Node built-ins only</span></td></tr>
+            <tr><td><code><a href="skills/audit-fast/SKILL.md">skills/audit-fast/SKILL.md</a></code></td><td>On-demand audit skill &amp; receipt rules</td><td><span class="trust-pill">Markdown text only</span></td></tr>
+            <tr><td><code><a href="rules/AGENTS.md">rules/AGENTS.md</a></code></td><td>Active plugin rules &amp; portable text rules</td><td><span class="trust-pill">Markdown text only</span></td></tr>
+            <tr><td><code><a href="mcp_config.snippet.json">mcp_config.snippet.json</a></code></td><td>Optional MCP server config snippet</td><td><span class="trust-pill">Opt-in · 0 local paths</span></td></tr>
+            <tr><td><code><a href="assets/icon.svg">assets/icon.svg</a></code></td><td>Standalone vector logo icon</td><td><span class="trust-pill">Static SVG · 0 scripts</span></td></tr>
+            <tr><td><code><a href="index.html">index.html</a></code></td><td>This offline interactive guide</td><td><span class="trust-pill">Strict CSP · 0 telemetry</span></td></tr>
+            <tr><td><code><a href="README.md">README.md</a></code></td><td>Overview, install, schema notes</td><td><span class="trust-pill">0 personal paths</span></td></tr>
+            <tr><td><code><a href="SECURITY.md">SECURITY.md</a></code></td><td>Threat model, privacy, CSP policy</td><td><span class="trust-pill">0 personal paths</span></td></tr>
+            <tr><td><code><a href="LICENSE">LICENSE</a></code></td><td>MIT License (Curreg, 2026)</td><td><span class="trust-pill">Standard MIT</span></td></tr>
+            <tr><td><code><a href=".gitignore">.gitignore</a></code></td><td>Ignore temp, env, and log files</td><td><span class="trust-pill">Text config only</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="faq">
+      <h2 data-i18n="faqTitle">FAQ &amp; troubleshooting</h2>
+      <p class="sec-sub" data-i18n="faqSub">Filter questions instantly. Works fully offline.</p>
+      <div class="search-row">
+        <input type="search" id="faqSearch" class="search-input" placeholder="Search FAQ (e.g., timeout, Windows, uninstall, retry)..." aria-label="Search FAQ" />
+      </div>
+      <div id="faqList">
+        <details data-faq>
+          <summary>Why did the plugin block my shell command?</summary>
+          <div class="detail-body">Check three things: (1) a previous shell command failed in this same turn, (2) a background flag like <code>IsDaemon</code> was set to true, or (3) timeout was missing or over <code>15000</code> ms. Start a new user turn to reset the auto-brake.</div>
+        </details>
+        <details data-faq>
+          <summary>How do I allow a timeout longer than 15 seconds?</summary>
+          <div class="detail-body">Set the environment variable <code>AUDIT_FAST_MAX_TIMEOUT_MS</code> (for example <code>30000</code>) before launching Antigravity CLI. Keep it low for fast audits.</div>
+        </details>
+        <details data-faq>
+          <summary>Does this plugin send any data over the internet?</summary>
+          <div class="detail-body">No. There is zero telemetry, zero tracking, zero external packages, and zero network code in <code>guard.mjs</code> or <code>index.html</code>.</div>
+        </details>
+        <details data-faq>
+          <summary>What happens on Windows if node is not found?</summary>
+          <div class="detail-body">Install Node.js 18 or newer and restart your terminal so <code>node --version</code> works. The hook runs <code>node scripts/guard.mjs</code> directly from the plugin folder.</div>
+        </details>
+        <details data-faq>
+          <summary>Do I need the optional MCP server snippet?</summary>
+          <div class="detail-body">No. The plugin works completely standalone. <code>mcp_config.snippet.json</code> is only an optional reference if you want to connect <code>@curreg/audit-fast-mcp-server</code>.</div>
+        </details>
+        <details data-faq>
+          <summary>Can I switch back if I do not want the plugin?</summary>
+          <div class="detail-body">Yes. Run <code>agy plugin disable audit-fast</code> to pause it, or <code>agy plugin uninstall audit-fast</code> to remove it completely.</div>
+        </details>
+      </div>
+      <p id="faqEmpty" class="sec-sub hidden" style="margin-top:0.5rem;">No matching questions found.</p>
+    </section>
+
+    <footer>
+      <span>Audit Fast · MIT License · Copyright (c) 2026 Curreg</span>
+      <span>
+        <a href="README.md">README</a> ·
+        <a href="SECURITY.md">SECURITY</a> ·
+        <a href="rules/AGENTS.md">AGENTS</a>
+      </span>
+    </footer>
+  </main>
+
+  <script>
+    (function () {
+      "use strict";
+
+      var I18N = {
+        en: {
+          modeBeginner: "Beginner",
+          modeDev: "Developer",
+          themeLight: "Light",
+          themeDark: "Dark",
+          pillPlugin: "Antigravity CLI Native Plugin",
+          pillOffline: "Zero Network · Zero Deps",
+          heroTitle: "Fast, safe audits without AI retry loops",
+          heroLead: "Audit Fast keeps Antigravity CLI focused on reading files first, capping shell timeouts at 15 seconds, and stopping after one error.",
+          analogyLabel: "Simple picture:",
+          analogyText: "Think of it as an auto-brake on a car. If one shell command fails or stalls, the plugin taps the brake immediately so the AI stops wasting your quota.",
+          qs1Title: "Check plugin",
+          qs1Text: "Run one validate command to confirm every file matches Antigravity CLI.",
+          qs2Title: "Install locally",
+          qs2Text: "Point Antigravity CLI to this folder. No packages or downloads needed.",
+          qs3Title: "Audit safely",
+          qs3Text: "Browser tools stay blocked, timeouts cap at 15s, and 1 failure stops retries.",
+          navFlow: "How It Works",
+          navInstall: "Install & Test",
+          navGithub: "GitHub & Pages",
+          navChecklist: "Checklist",
+          navFiles: "File Trust",
+          navFaq: "FAQ",
+          flowTitle: "How the guard protects every turn",
+          flowSub: "Light read tools run first. Shell commands pass three fast checks before running.",
+          installTitle: "Install & verify in Antigravity CLI",
+          installSub: "Works on Windows, macOS, and Linux with Node.js 18 or newer.",
+          localInstallTitle: "Option A — Local folder install",
+          localInstallDesc: "Validate the folder first, then install it directly into Antigravity CLI.",
+          testTitle: "Quick verification test",
+          testDesc: "Run all unit tests without installing anything.",
+          promptTestDesc: "Then paste this test prompt into Antigravity CLI:",
+          uninstallTitle: "Clean uninstall",
+          uninstallDesc: "Remove the plugin cleanly at any time.",
+          devSpecsSummary: "Developer details: Antigravity CLI 1.6.1 hook contract & optional MCP",
+          githubTitle: "Upload to GitHub & publish live guide",
+          githubSub: "Share this plugin publicly and host this guide free over HTTPS.",
+          dragTitle: "Drag-and-drop into a GitHub monorepo",
+          pagesTitle: "Publish index.html with free GitHub Pages",
+          checkTitle: "Setup & publish checklist",
+          checkSub: "Tick items as you go. Saved only inside your browser.",
+          resetBtn: "Reset",
+          filesTitle: "File transparency & security trust",
+          filesSub: "Every file in this folder is plain text. No hidden binaries or trackers.",
+          thFile: "File",
+          thPurpose: "Purpose",
+          thCheck: "Safety Check",
+          faqTitle: "FAQ & troubleshooting",
+          faqSub: "Filter questions instantly. Works fully offline.",
+          copyLabel: "Copy",
+          copiedLabel: "Copied!",
+          searchPlaceholder: "Search FAQ (e.g., timeout, Windows, uninstall, retry)...",
+          dragStep1: "Open your repo root on GitHub and click Add file → Upload files.",
+          dragStep2: "Drag the whole folder audit-fast (Antigravity CLI) into the drop zone. Avoid double-nesting.",
+          dragStep3: "Stay under 100 files — browser upload allows up to 100 files at once. This plugin has 13 files.",
+          dragStep4: "Commit directly with a short note like Add Antigravity CLI Audit Fast plugin.",
+          pagesStep1: "Open your repository on GitHub and go to Settings → Pages.",
+          pagesStep2: "Under Build and deployment, pick Deploy from a branch.",
+          pagesStep3: "Select main and folder / (root), then click Save.",
+          pagesStep4: "Wait ~1 minute, then open your HTTPS URL ending in /audit-fast%20(Antigravity%20CLI)/index.html.",
+          chk1: "Confirm Node.js 18+ is installed (node --version).",
+          chk2: "Run node --test and see all guard tests pass.",
+          chk3: "Run agy plugin validate --strict with zero errors.",
+          chk4: "Install locally with agy plugin install and test one prompt.",
+          chk5: "Upload folder to GitHub without double-nesting (13 files total).",
+          chk6: "Enable GitHub Pages and verify the live HTTPS guide link."
+        },
+        id: {
+          modeBeginner: "Pemula",
+          modeDev: "Developer",
+          themeLight: "Terang",
+          themeDark: "Gelap",
+          pillPlugin: "Plugin Native Antigravity CLI",
+          pillOffline: "Tanpa Jaringan · Tanpa Dep",
+          heroTitle: "Audit cepat & aman tanpa loop ulang AI",
+          heroLead: "Audit Fast menjaga Antigravity CLI membaca file dulu, membatasi timeout terminal 15 detik, dan berhenti setelah satu error.",
+          analogyLabel: "Gambaran mudah:",
+          analogyText: "Bayangkan seperti rem otomatis di mobil. Jika satu perintah gagal atau macet, plugin langsung mengerem supaya AI tidak membuang kuota kamu.",
+          qs1Title: "Cek plugin",
+          qs1Text: "Jalankan satu perintah validasi untuk memastikan semua file sesuai.",
+          qs2Title: "Pasang lokal",
+          qs2Text: "Arahkan Antigravity CLI ke folder ini. Tanpa unduh paket tambahan.",
+          qs3Title: "Audit aman",
+          qs3Text: "Alat browser diblokir, timeout maks 15 detik, dan 1 gagal langsung berhenti.",
+          navFlow: "Cara Kerja",
+          navInstall: "Pasang & Uji",
+          navGithub: "GitHub & Pages",
+          navChecklist: "Checklist",
+          navFiles: "Transparansi File",
+          navFaq: "FAQ",
+          flowTitle: "Cara penjaga melindungi setiap giliran",
+          flowSub: "Alat baca ringan jalan duluan. Perintah terminal melewati tiga cek cepat.",
+          installTitle: "Pasang & verifikasi di Antigravity CLI",
+          installSub: "Jalan di Windows, macOS, dan Linux dengan Node.js 18 atau lebih baru.",
+          localInstallTitle: "Opsi A — Pasang dari folder lokal",
+          localInstallDesc: "Validasi folder dulu, lalu pasang langsung ke Antigravity CLI.",
+          testTitle: "Uji cepat",
+          testDesc: "Jalankan semua tes unit tanpa perlu memasang apa pun.",
+          promptTestDesc: "Lalu tempel prompt uji ini di Antigravity CLI:",
+          uninstallTitle: "Hapus bersih",
+          uninstallDesc: "Matikan atau hapus plugin kapan saja dengan rapi.",
+          devSpecsSummary: "Detail developer: kontrak hook Antigravity CLI 1.6.1 & MCP opsional",
+          githubTitle: "Unggah ke GitHub & terbitkan panduan",
+          githubSub: "Bagikan plugin ini ke publik dan terbitkan panduan gratis lewat HTTPS.",
+          dragTitle: "Seret dan lepas ke monorepo GitHub",
+          pagesTitle: "Terbitkan index.html lewat GitHub Pages gratis",
+          checkTitle: "Checklist pasang & publikasi",
+          checkSub: "Centang langkah yang selesai. Tersimpan lokal di browser kamu.",
+          resetBtn: "Ulangi",
+          filesTitle: "Transparansi file & keamanan",
+          filesSub: "Semua file berupa teks biasa. Tanpa biner tersembunyi atau pelacak.",
+          thFile: "File",
+          thPurpose: "Fungsi",
+          thCheck: "Cek Keamanan",
+          faqTitle: "FAQ & solusi masalah",
+          faqSub: "Cari pertanyaan secara instan. Bekerja penuh secara offline.",
+          copyLabel: "Salin",
+          copiedLabel: "Tersalin!",
+          searchPlaceholder: "Cari FAQ (mis. timeout, Windows, uninstall, retry)...",
+          dragStep1: "Buka halaman utama repo di GitHub lalu klik Add file → Upload files.",
+          dragStep2: "Seret folder audit-fast (Antigravity CLI) ke area unggah. Hindari folder ganda (nested).",
+          dragStep3: "Tetap di bawah 100 file — unggahan browser dibatasi 100 file. Plugin ini hanya 13 file.",
+          dragStep4: "Simpan langsung (Commit) dengan pesan singkat seperti Add Antigravity CLI Audit Fast plugin.",
+          pagesStep1: "Buka repositori di GitHub lalu masuk ke Settings → Pages.",
+          pagesStep2: "Pada Build and deployment, pilih Deploy from a branch.",
+          pagesStep3: "Pilih branch main dan folder / (root), lalu klik Save.",
+          pagesStep4: "Tunggu ~1 menit, lalu buka URL HTTPS yang diakhiri /audit-fast%20(Antigravity%20CLI)/index.html.",
+          chk1: "Pastikan Node.js 18+ sudah terpasang (node --version).",
+          chk2: "Jalankan node --test dan pastikan semua tes lulus.",
+          chk3: "Jalankan agy plugin validate --strict tanpa error.",
+          chk4: "Pasang lokal dengan agy plugin install lalu uji satu prompt.",
+          chk5: "Unggah folder ke GitHub tanpa folder ganda (total 13 file).",
+          chk6: "Aktifkan GitHub Pages dan cek tautan HTTPS panduan."
+        }
+      };
+
+      var root = document.documentElement;
+      var currentLang = "en";
+
+      function safeGet(key) {
+        try {
+          return window.localStorage.getItem(key);
+        } catch (err) {
+          return null;
+        }
+      }
+
+      function safeSet(key, value) {
+        try {
+          window.localStorage.setItem(key, value);
+        } catch (err) {
+          // Ignore storage failures in strict offline contexts.
+        }
+      }
+
+      function applyTheme(theme) {
+        var next = theme === "light" ? "light" : "dark";
+        root.setAttribute("data-theme", next);
+        var btn = document.getElementById("themeToggle");
+        if (btn) {
+          var dict = I18N[currentLang];
+          btn.textContent = next === "dark" ? dict.themeLight : dict.themeDark;
+        }
+        safeSet("af_agy_theme", next);
+      }
+
+      function applyMode(mode) {
+        var next = mode === "dev" ? "dev" : "beginner";
+        root.setAttribute("data-mode", next);
+        document.getElementById("modeBeginner").classList.toggle("active", next === "beginner");
+        document.getElementById("modeDev").classList.toggle("active", next === "dev");
+        var devSpecs = document.getElementById("devSpecs");
+        if (devSpecs && next === "dev") {
+          devSpecs.setAttribute("open", "");
+        }
+        safeSet("af_agy_mode", next);
+      }
+
+      function applyLang(lang) {
+        currentLang = lang === "id" ? "id" : "en";
+        root.setAttribute("lang", currentLang);
+        document.getElementById("langEn").classList.toggle("active", currentLang === "en");
+        document.getElementById("langId").classList.toggle("active", currentLang === "id");
+        var dict = I18N[currentLang];
+        var nodes = document.querySelectorAll("[data-i18n]");
+        for (var i = 0; i < nodes.length; i++) {
+          var key = nodes[i].getAttribute("data-i18n");
+          if (dict[key]) {
+            nodes[i].textContent = dict[key];
+          }
+        }
+        var search = document.getElementById("faqSearch");
+        if (search) {
+          search.setAttribute("placeholder", dict.searchPlaceholder);
+        }
+        var copyButtons = document.querySelectorAll(".copy-btn");
+        for (var j = 0; j < copyButtons.length; j++) {
+          if (!copyButtons[j].classList.contains("copied")) {
+            copyButtons[j].textContent = dict.copyLabel;
+          }
+        }
+        var themeBtn = document.getElementById("themeToggle");
+        if (themeBtn) {
+          themeBtn.textContent = root.getAttribute("data-theme") === "dark" ? dict.themeLight : dict.themeDark;
+        }
+        safeSet("af_agy_lang", currentLang);
+      }
+
+      function copyTextFallback(text) {
+        var area = document.createElement("textarea");
+        area.value = text;
+        area.setAttribute("readonly", "");
+        area.style.position = "fixed";
+        area.style.opacity = "0";
+        document.body.appendChild(area);
+        area.select();
+        var ok = false;
+        try {
+          ok = document.execCommand("copy");
+        } catch (err) {
+          ok = false;
+        }
+        document.body.removeChild(area);
+        return ok;
+      }
+
+      function markCopied(btn) {
+        var dict = I18N[currentLang];
+        btn.classList.add("copied");
+        btn.textContent = dict.copiedLabel;
+        window.setTimeout(function () {
+          btn.classList.remove("copied");
+          btn.textContent = I18N[currentLang].copyLabel;
+        }, 1600);
+      }
+
+      var savedTheme = safeGet("af_agy_theme");
+      if (!savedTheme && window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches) {
+        savedTheme = "light";
+      }
+      applyLang(safeGet("af_agy_lang") || "en");
+      applyTheme(savedTheme || "dark");
+      applyMode(safeGet("af_agy_mode") || "beginner");
+
+      document.getElementById("themeToggle").addEventListener("click", function () {
+        applyTheme(root.getAttribute("data-theme") === "dark" ? "light" : "dark");
+      });
+      document.getElementById("modeBeginner").addEventListener("click", function () {
+        applyMode("beginner");
+      });
+      document.getElementById("modeDev").addEventListener("click", function () {
+        applyMode("dev");
+      });
+      document.getElementById("langEn").addEventListener("click", function () {
+        applyLang("en");
+      });
+      document.getElementById("langId").addEventListener("click", function () {
+        applyLang("id");
+      });
+
+      // Reading progress bar
+      var progressBar = document.getElementById("progressBar");
+      window.addEventListener("scroll", function () {
+        var docHeight = document.documentElement.scrollHeight - window.innerHeight;
+        var pct = docHeight > 0 ? Math.min(100, Math.max(0, (window.scrollY / docHeight) * 100)) : 0;
+        progressBar.style.width = pct.toFixed(1) + "%";
+      }, { passive: true });
+
+      // Copy buttons
+      var copyButtons = document.querySelectorAll(".copy-btn");
+      for (var c = 0; c < copyButtons.length; c++) {
+        copyButtons[c].addEventListener("click", function (ev) {
+          var btn = ev.currentTarget;
+          var targetId = btn.getAttribute("data-copy");
+          var target = document.getElementById(targetId);
+          if (!target) return;
+          var text = target.textContent || "";
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(function () {
+              markCopied(btn);
+            }, function () {
+              if (copyTextFallback(text)) markCopied(btn);
+            });
+          } else if (copyTextFallback(text)) {
+            markCopied(btn);
+          }
+        });
+      }
+
+      // Interactive checklist
+      var boxes = document.querySelectorAll("#checklistCard input[type='checkbox']");
+      var checkCount = document.getElementById("checkCount");
+
+      function loadChecklist() {
+        try {
+          var raw = safeGet("af_agy_checks");
+          return raw ? JSON.parse(raw) : {};
+        } catch (err) {
+          return {};
+        }
+      }
+
+      function saveChecklist(state) {
+        safeSet("af_agy_checks", JSON.stringify(state));
+      }
+
+      var checkState = loadChecklist();
+
+      function refreshChecklist() {
+        var done = 0;
+        for (var i = 0; i < boxes.length; i++) {
+          var box = boxes[i];
+          var label = box.parentElement;
+          if (box.checked) {
+            done++;
+            label.classList.add("done");
+          } else {
+            label.classList.remove("done");
+          }
+        }
+        checkCount.textContent = done + " / " + boxes.length;
+      }
+
+      for (var b = 0; b < boxes.length; b++) {
+        var id = boxes[b].getAttribute("data-check");
+        boxes[b].checked = checkState[id] === true;
+        boxes[b].addEventListener("change", function (ev) {
+          var box = ev.currentTarget;
+          checkState[box.getAttribute("data-check")] = box.checked;
+          saveChecklist(checkState);
+          refreshChecklist();
+        });
+      }
+      refreshChecklist();
+
+      document.getElementById("resetChecklist").addEventListener("click", function () {
+        checkState = {};
+        for (var i = 0; i < boxes.length; i++) {
+          boxes[i].checked = false;
+        }
+        saveChecklist(checkState);
+        refreshChecklist();
+      });
+
+      // Live FAQ search/filter
+      var faqSearch = document.getElementById("faqSearch");
+      var faqItems = document.querySelectorAll("#faqList details[data-faq]");
+      var faqEmpty = document.getElementById("faqEmpty");
+
+      faqSearch.addEventListener("input", function () {
+        var q = faqSearch.value.trim().toLowerCase();
+        var visible = 0;
+        for (var i = 0; i < faqItems.length; i++) {
+          var item = faqItems[i];
+          var haystack = (item.textContent || "").toLowerCase();
+          var match = q.length === 0 || haystack.indexOf(q) !== -1;
+          item.classList.toggle("hidden", !match);
+          if (match) visible++;
+        }
+        faqEmpty.classList.toggle("hidden", visible > 0);
+      });
+    })();
+  </script>
+</body>
+</html>

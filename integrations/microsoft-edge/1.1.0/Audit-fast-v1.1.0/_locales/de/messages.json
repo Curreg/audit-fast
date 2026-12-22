@@ -1,0 +1,146 @@
+{
+  "appName": {
+    "message": "Audit Fast"
+  },
+  "statusActive": {
+    "message": "Aktiv"
+  },
+  "statusTripped": {
+    "message": "Ausgelöst"
+  },
+  "runAudit": {
+    "message": "Schreibgeschützte Prüfung starten"
+  },
+  "hintIdle": {
+    "message": "Klicken, um den aktiven Tab zu prüfen. Im Hintergrund läuft nichts."
+  },
+  "hintRunning": {
+    "message": "Seite wird geprüft..."
+  },
+  "metricChars": {
+    "message": "Zeichen"
+  },
+  "metricScripts": {
+    "message": "Skripte"
+  },
+  "metricKeys": {
+    "message": "Schlüssel-Treffer"
+  },
+  "metricFrames": {
+    "message": "Frames"
+  },
+  "seeMore": {
+    "message": "Details anzeigen"
+  },
+  "seeLess": {
+    "message": "Details ausblenden"
+  },
+  "breakerArmed": {
+    "message": "Sicherung: Bereit"
+  },
+  "breakerTripped": {
+    "message": "Sicherung: Ausgelöst"
+  },
+  "breakerMsgArmed": {
+    "message": "Bereit. Prüfungen laufen nur beim Klicken."
+  },
+  "breakerMsgTripped": {
+    "message": "Angehalten bei „{stage}“: {message}"
+  },
+  "resetBreaker": {
+    "message": "Sicherung zurücksetzen"
+  },
+  "resetConfirm": {
+    "message": "Zum Bestätigen erneut klicken"
+  },
+  "recentAudits": {
+    "message": "Letzte Prüfungen"
+  },
+  "clearLog": {
+    "message": "Protokoll leeren"
+  },
+  "copyReport": {
+    "message": "Bericht kopieren"
+  },
+  "statRuns": {
+    "message": "Läufe"
+  },
+  "statIssues": {
+    "message": "Probleme"
+  },
+  "statBlocked": {
+    "message": "Blockiert"
+  },
+  "jump": {
+    "message": "Zum Element springen"
+  },
+  "frameMain": {
+    "message": "Hauptseite"
+  },
+  "frameChild": {
+    "message": "iframe {n}"
+  },
+  "statusOk": {
+    "message": "OK"
+  },
+  "statusWarning": {
+    "message": "Warnung"
+  },
+  "statusError": {
+    "message": "Fehler"
+  },
+  "statusBlocked": {
+    "message": "Blockiert"
+  },
+  "statusUnsupported": {
+    "message": "Seite nicht unterstützt"
+  },
+  "jumpDone": {
+    "message": "3 Sekunden hervorgehoben."
+  },
+  "jumpStale": {
+    "message": "Seite hat sich geändert. Prüfung erneut starten."
+  },
+  "jumpNotFound": {
+    "message": "Element ist nicht mehr auf der Seite."
+  },
+  "copied": {
+    "message": "Bericht kopiert ({format})."
+  },
+  "copyNone": {
+    "message": "Starte zuerst eine Prüfung."
+  },
+  "logEmpty": {
+    "message": "Noch keine Prüfungen."
+  },
+  "blockedMsg": {
+    "message": "Sicherung ausgelöst. Zum erneuten Start zurücksetzen."
+  },
+  "unsupportedMsg": {
+    "message": "Öffne eine http- oder https-Seite zum Prüfen."
+  },
+  "langLabel": {
+    "message": "Sprache"
+  },
+  "kindOpenai": {
+    "message": "API-Schlüssel-Muster (sk-)"
+  },
+  "kindGoogle": {
+    "message": "API-Schlüssel-Muster (AIza)"
+  },
+  "kindGithub": {
+    "message": "Token-Muster (ghp_)"
+  },
+  "kindLarge": {
+    "message": "Sehr langer Text"
+  },
+  "clearDone": {
+    "message": "Protokoll geleert."
+  },
+  "errorGeneric": {
+    "message": "Etwas ist schiefgelaufen: {message}"
+  },
+  "noFindings": {
+    "message": "Keine Befunde."
+  }
+}

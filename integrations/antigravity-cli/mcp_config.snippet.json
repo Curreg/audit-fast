@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "audit-fast": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@curreg/audit-fast-mcp-server"
+      ],
+      "env": {}
+    }
+  }
+}

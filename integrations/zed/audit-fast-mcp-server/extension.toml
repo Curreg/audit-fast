@@ -1,0 +1,9 @@
+id = "audit-fast-mcp-server"
+name = "Audit Fast MCP Server"
+version = "1.0.0"
+schema_version = 1
+authors = ["Curreg"]
+description = "Read-only batch audit, config syntax check, secret/path leak scan, and fail-fast policy tools (MCP server) for Zed."
+repository = "https://github.com/Curreg/audit-fast-mcp-server"
+
+[context_servers.audit-fast]

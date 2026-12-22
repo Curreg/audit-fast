@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Audit Fast</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <main class="app">
+    <header class="top">
+      <img class="logo" src="icons/icon32.png" width="32" height="32" alt="">
+      <div class="titles">
+        <h1 data-i18n="appName">Audit Fast</h1>
+        <span class="ver">v1.1.0</span>
+      </div>
+      <span id="statusPill" class="pill ok"><i></i><span id="statusText" data-i18n="statusActive">Active</span></span>
+    </header>
+
+    <button id="runBtn" class="btn primary" data-i18n="runAudit">Run Read-Only Audit</button>
+    <p id="hint" class="muted" data-i18n="hintIdle">Click to audit the active tab. Nothing runs in the background.</p>
+
+    <section id="result" class="card hidden" aria-live="polite">
+      <div class="metrics">
+        <div class="metric"><b id="mChars">0</b><span data-i18n="metricChars">Characters</span></div>
+        <div class="metric"><b id="mScripts">0</b><span data-i18n="metricScripts">Scripts</span></div>
+        <div class="metric"><b id="mKeys">0</b><span data-i18n="metricKeys">Key hits</span></div>
+        <div class="metric"><b id="mFrames">0</b><span data-i18n="metricFrames">Frames</span></div>
+      </div>
+      <pre id="receipt" class="receipt"></pre>
+      <div class="row between">
+        <button id="seeMore" class="link" data-i18n="seeMore">See more</button>
+        <span id="resultBadge" class="badge"></span>
+      </div>
+      <ul id="findings" class="list hidden"></ul>
+    </section>
+
+    <section class="card">
+      <div class="row between">
+        <strong id="breakerTitle" data-i18n="breakerArmed">Breaker: Armed</strong>
+        <span id="breakerFailures" class="muted"></span>
+      </div>
+      <p id="breakerMsg" class="muted" data-i18n="breakerMsgArmed">Ready. Audits run on click only.</p>
+      <button id="resetBtn" class="btn ghost" data-i18n="resetBreaker">Reset Breaker</button>
+    </section>
+
+    <section class="card">
+      <div class="row between">
+        <strong data-i18n="recentAudits">Recent audits</strong>
+        <span id="logCount" class="muted">0/50</span>
+      </div>
+      <ul id="logList" class="list"></ul>
+      <div class="row">
+        <button id="clearLog" class="link danger" data-i18n="clearLog">Clear Log</button>
+      </div>
+    </section>
+
+    <footer class="foot">
+      <div class="menuWrap">
+        <button id="copyBtn" class="btn small" aria-haspopup="menu" aria-expanded="false">
+          <span data-i18n="copyReport">Copy Report</span> &#9662;
+        </button>
+        <div id="copyMenu" class="menu hidden" role="menu"></div>
+      </div>
+      <label class="lang">
+        <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+        <span class="sr" data-i18n="langLabel">Language</span>
+        <select id="langSelect"></select>
+      </label>
+    </footer>
+
+    <p class="stats">
+      <span data-i18n="statRuns">Runs</span> <b id="sRuns">0</b>
+      &middot; <span data-i18n="statIssues">Issues</span> <b id="sIssues">0</b>
+      &middot; <span data-i18n="statBlocked">Blocked</span> <b id="sBlocked">0</b>
+    </p>
+  </main>
+  <div id="toast" class="toast hidden" role="status"></div>
+  <script src="formatters.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

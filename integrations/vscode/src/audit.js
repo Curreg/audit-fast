@@ -1,0 +1,250 @@
+import path from 'node:path';
+import { parse as parseJsonc, printParseErrorCode } from 'jsonc-parser';
+import { parse as parseYaml } from 'yaml';
+
+const SUPPORTED_EXTENSIONS = new Set([
+  '.json', '.jsonc', '.yaml', '.yml', '.md', '.js', '.jsx', '.ts', '.tsx',
+  '.mjs', '.cjs', '.py', '.txt', '.log'
+]);
+const SUPPORTED_DOTFILES = new Set([
+  '.editorconfig', '.gitignore', '.npmrc', '.nvmrc', 'dockerfile', 'makefile'
+]);
+const PATH_FIELDS = new Set([
+  'browser', 'config', 'entry', 'entry_point', 'entrypoint', 'file', 'icon',
+  'license', 'logo', 'main', 'manifest', 'path', 'readme', 'script', 'source',
+  'stylesheet', 'target'
+]);
+const MAX_FINDINGS = 500;
+
+function normalizeRelativePath(value) {
+  return path.posix.normalize(value.replaceAll('\\', '/')).replace(/^\.\//, '');
+}
+
+function inventoryKey(value) {
+  const normalized = normalizeRelativePath(value);
+  return process.platform === 'win32' ? normalized.toLowerCase() : normalized;
+}
+
+function isSensitiveEnvFile(relativePath) {
+  const name = path.posix.basename(relativePath).toLowerCase();
+  return /^\.env(?:$|\.)/.test(name) && !/^\.env\.(?:example|sample|template)$/.test(name);
+}
+
+export function isSupportedTextFile(relativePath) {
+  if (isSensitiveEnvFile(relativePath)) return false;
+  const name = path.posix.basename(relativePath).toLowerCase();
+  if (/^\.env\.(?:example|sample|template)$/.test(name)) return true;
+  return SUPPORTED_EXTENSIONS.has(path.posix.extname(name)) || SUPPORTED_DOTFILES.has(name);
+}
+
+function lineAt(text, offset) {
+  return text.slice(0, Math.max(0, offset)).split('\n').length;
+}
+
+function addIssue(issues, ruleId, severity, file, line, message) {
+  if (issues.length < MAX_FINDINGS) issues.push({ ruleId, severity, file, line, message });
+}
+
+function parseStructuredFile(source, issues) {
+  const extension = path.posix.extname(source.relativePath).toLowerCase();
+  if (extension === '.json' || extension === '.jsonc') {
+    const errors = [];
+    const value = parseJsonc(source.text, errors, { allowTrailingComma: true, disallowComments: false });
+    for (const error of errors) {
+      addIssue(issues, 'json-syntax', 'error', source.relativePath, lineAt(source.text, error.offset), `JSON/JSONC syntax error: ${printParseErrorCode(error.error)}.`);
+    }
+    return errors.length === 0 ? value : undefined;
+  }
+  if (extension === '.yaml' || extension === '.yml') {
+    try {
+      return parseYaml(source.text, { uniqueKeys: true });
+    } catch (error) {
+      const line = error?.linePos?.[0]?.line ?? 1;
+      addIssue(issues, 'yaml-syntax', 'error', source.relativePath, line, 'YAML syntax error. Source text is not included in the finding.');
+      return undefined;
+    }
+  }
+  return undefined;
+}
+
+function flattenKeys(value, prefix = '', result = new Set()) {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return result;
+  for (const [key, nested] of Object.entries(value)) {
+    const fullKey = prefix ? `${prefix}.${key}` : key;
+    result.add(fullKey);
+    flattenKeys(nested, fullKey, result);
+  }
+  return result;
+}
+
+function collectPathValues(value, key, result) {
+  if (Array.isArray(value)) {
+    for (const item of value) collectPathValues(item, key, result);
+    return;
+  }
+  if (value && typeof value === 'object') {
+    for (const [childKey, childValue] of Object.entries(value)) {
+      collectPathValues(childValue, childKey.toLowerCase(), result);
+    }
+    return;
+  }
+  if (typeof value === 'string' && PATH_FIELDS.has(key) && isLocalPathLike(value)) {
+    result.push(value);
+  }
+}
+
+function isLocalPathLike(value) {
+  const candidate = value.trim().replace(/^<|>$/g, '');
+  if (!candidate || candidate.includes('://') || candidate.startsWith('#') || candidate.startsWith('/')) return false;
+  if (candidate.startsWith('./') || candidate.startsWith('../')) return true;
+  return /[\\/]/.test(candidate) && /\.[A-Za-z0-9]{1,10}$/.test(candidate);
+}
+
+function markdownReferences(text) {
+  const results = [];
+  const pattern = /!?\[[^\]]*\]\(\s*(?:<([^>]+)>|([^\s)]+))[^)]*\)/g;
+  for (const match of text.matchAll(pattern)) {
+    results.push({ target: match[1] ?? match[2], offset: match.index ?? 0 });
+  }
+  return results;
+}
+
+function resolveReference(sourcePath, target) {
+  let cleanTarget;
+  try {
+    cleanTarget = decodeURIComponent(target.trim().split(/[?#]/, 1)[0].replace(/^<|>$/g, ''));
+  } catch {
+    return undefined;
+  }
+  if (!cleanTarget || !isLocalPathLike(cleanTarget) || /^[A-Za-z]:/.test(cleanTarget)) return undefined;
+  const resolved = normalizeRelativePath(path.posix.join(path.posix.dirname(sourcePath), cleanTarget));
+  if (resolved === '..' || resolved.startsWith('../')) return undefined;
+  return resolved;
+}
+
+function sourceReferences(source, parsedValue) {
+  const references = markdownReferences(source.text);
+  if (parsedValue !== undefined) {
+    const paths = [];
+    collectPathValues(parsedValue, '', paths);
+    for (const target of paths) references.push({ target, offset: Math.max(0, source.text.indexOf(target)) });
+  }
+  return references;
+}
+
+function checkExposures(source, issues) {
+  const lines = source.text.split(/\r?\n/);
+  const localPathPattern = /(?:\b[A-Za-z]:[\\/](?:Users|Documents and Settings)[\\/][^\\/\s"'`]+|\/(?:home|Users)\/[^/\s"'`]+)/i;
+  const secretPattern = /(?:api[_-]?key|secret|access[_-]?token|password|passwd|authorization)\s*["']?\s*[:=]\s*["']?([A-Za-z0-9._~+/-]{12,})/i;
+  const placeholderPattern = /^(?:your[_ -].*|change[_ -]me|example|placeholder|<.*>|\$\{.*\})$/i;
+  const knownTokenPattern = /(?:gh[pousr]_[A-Za-z0-9_]{20,}|github_pat_[A-Za-z0-9_]{20,}|AKIA[0-9A-Z]{16}|sk_live_[A-Za-z0-9]{16,})/;
+
+  lines.forEach((line, index) => {
+    if (localPathPattern.test(line)) {
+      addIssue(issues, 'local-user-path', 'warning', source.relativePath, index + 1, 'An absolute user-profile path may expose a local account name. The path is redacted.');
+    }
+    const secretMatch = line.match(secretPattern);
+    if (knownTokenPattern.test(line) || (secretMatch && !placeholderPattern.test(secretMatch[1]))) {
+      addIssue(issues, 'possible-secret', 'warning', source.relativePath, index + 1, 'A value resembling a credential was detected. The value is redacted.');
+    }
+    if (/-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----/.test(line)) {
+      addIssue(issues, 'private-key', 'error', source.relativePath, index + 1, 'A private-key marker was detected. The key contents are not included.');
+    }
+  });
+
+  if (/(?:^|\/)debug(?:[-_.][^/]*)?\.log$/i.test(source.relativePath)) {
+    addIssue(issues, 'debug-log', 'info', source.relativePath, 1, 'Debug log file found. Review it for sensitive runtime data before sharing or committing it.');
+  }
+}
+
+function compareSiblingKeys(sources, parsedByPath, issues) {
+  const groups = new Map();
+  for (const source of sources) {
+    const locale = /(?:^|\/)(?:locale|locales|i18n|translations)(?:\/|$)/i.test(source.relativePath);
+    const config = /(?:^|\/)(?:config|configs|settings)(?:\/|$)/i.test(source.relativePath);
+    if (!locale && !config) continue;
+    const extension = path.posix.extname(source.relativePath).toLowerCase();
+    if (!['.json', '.jsonc', '.yaml', '.yml'].includes(extension)) continue;
+    const value = parsedByPath.get(source.relativePath);
+    if (!value || typeof value !== 'object' || Array.isArray(value)) continue;
+    const directory = path.posix.dirname(source.relativePath);
+    const type = locale ? 'locale' : 'config';
+    const groupKey = `${type}:${directory}:${extension}`;
+    const group = groups.get(groupKey) ?? [];
+    group.push({ source, keys: flattenKeys(value), type });
+    groups.set(groupKey, group);
+  }
+
+  for (const group of groups.values()) {
+    if (group.length < 2) continue;
+    const allKeys = new Set(group.flatMap((entry) => [...entry.keys]));
+    for (const entry of group) {
+      const missing = [...allKeys].filter((key) => !entry.keys.has(key)).sort();
+      if (missing.length) {
+        const sample = missing.slice(0, 8).join(', ');
+        const suffix = missing.length > 8 ? ` and ${missing.length - 8} more` : '';
+        const label = entry.type === 'locale' ? 'sibling locale files' : 'sibling configuration files';
+        addIssue(issues, `${entry.type}-keys`, 'warning', entry.source.relativePath, 1, `Missing ${missing.length} key(s) found in ${label}: ${sample}${suffix}.`);
+      }
+    }
+  }
+}
+
+export function analyzeFiles(inputSources, inventoryPaths = []) {
+  const issues = [];
+  const skippedFiles = [];
+  const sources = [];
+  const inventory = new Set(inventoryPaths.map(inventoryKey));
+  const parsedByPath = new Map();
+
+  for (const input of inputSources) {
+    const relativePath = normalizeRelativePath(input.relativePath);
+    if (isSensitiveEnvFile(relativePath)) {
+      skippedFiles.push(relativePath);
+      continue;
+    }
+    if (!isSupportedTextFile(relativePath)) continue;
+    const source = { ...input, relativePath };
+    sources.push(source);
+    const parsedValue = parseStructuredFile(source, issues);
+    if (parsedValue !== undefined) parsedByPath.set(relativePath, parsedValue);
+    checkExposures(source, issues);
+  }
+
+  for (const source of sources) {
+    const parsedValue = parsedByPath.get(source.relativePath);
+    for (const reference of sourceReferences(source, parsedValue)) {
+      const resolved = resolveReference(source.relativePath, reference.target);
+      if (!resolved || inventory.has(inventoryKey(resolved))) continue;
+      addIssue(issues, 'missing-file-reference', 'warning', source.relativePath, lineAt(source.text, reference.offset), `Local file reference does not exist in the visible workspace: ${reference.target}.`);
+    }
+  }
+
+  compareSiblingKeys(sources, parsedByPath, issues);
+  return {
+    filesScanned: sources.length,
+    skippedFiles,
+    issues,
+    truncated: issues.length >= MAX_FINDINGS
+  };
+}
+
+export function formatReport(result, limit = 500) {
+  const lines = [
+    `Audit Fast: ${result.filesScanned} text file(s) scanned; ${result.issues.length} finding(s).`,
+    'Read-only audit. No files were modified and the extension made no network requests.'
+  ];
+  if (result.skippedFiles.length) lines.push(`${result.skippedFiles.length} sensitive .env file(s) skipped without reading contents.`);
+  if (result.truncated) lines.push('Finding limit reached; results are truncated.');
+  for (const notice of result.notices ?? []) lines.push(`Notice: ${notice}`);
+  if (!result.issues.length) {
+    lines.push('', 'No issues matched the enabled checks.');
+    return lines.join('\n');
+  }
+  lines.push('');
+  for (const issue of result.issues.slice(0, limit)) {
+    lines.push(`[${issue.severity.toUpperCase()}] ${issue.file}:${issue.line} (${issue.ruleId}) ${issue.message}`);
+  }
+  if (result.issues.length > limit) lines.push(`... ${result.issues.length - limit} additional finding(s) omitted.`);
+  return lines.join('\n');
+}

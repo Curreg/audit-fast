@@ -1,0 +1,18 @@
+name: Feature Request
+description: Suggest a rule refinement, prompt template, or translation.
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or gap
+      description: What audit friction or missing desktop workflow should be improved?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed improvement
+      description: Keep changes lightweight, zero-CLI, and safe for Gemini Desktop users.
+    validations:
+      required: true

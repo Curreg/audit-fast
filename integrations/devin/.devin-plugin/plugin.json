@@ -1,0 +1,10 @@
+{
+  "name": "audit-fast",
+  "displayName": "Audit Fast",
+  "version": "0.2.0",
+  "description": "Fail-fast, read-only workspace audits with zero retry loops",
+  "author": { "name": "Curreg" },
+  "license": "MIT",
+  "keywords": ["developer-tools", "audit", "read-only", "fail-fast", "offline"],
+  "logo": "assets/icon.png"
+}

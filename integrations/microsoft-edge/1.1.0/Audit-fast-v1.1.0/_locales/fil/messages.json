@@ -1,0 +1,146 @@
+{
+  "appName": {
+    "message": "Audit Fast"
+  },
+  "statusActive": {
+    "message": "Aktibo"
+  },
+  "statusTripped": {
+    "message": "Nag-trip"
+  },
+  "runAudit": {
+    "message": "Patakbuhin ang Read-Only Audit"
+  },
+  "hintIdle": {
+    "message": "I-click para i-audit ang aktibong tab. Walang tatakbo sa background."
+  },
+  "hintRunning": {
+    "message": "Ina-audit ang page..."
+  },
+  "metricChars": {
+    "message": "Mga character"
+  },
+  "metricScripts": {
+    "message": "Mga script"
+  },
+  "metricKeys": {
+    "message": "Mga key na nahanap"
+  },
+  "metricFrames": {
+    "message": "Mga frame"
+  },
+  "seeMore": {
+    "message": "Tingnan pa"
+  },
+  "seeLess": {
+    "message": "Itago ang detalye"
+  },
+  "breakerArmed": {
+    "message": "Breaker: Handa"
+  },
+  "breakerTripped": {
+    "message": "Breaker: Nag-trip"
+  },
+  "breakerMsgArmed": {
+    "message": "Handa na. Tumatakbo lang ang audit kapag na-click."
+  },
+  "breakerMsgTripped": {
+    "message": "Huminto sa \"{stage}\": {message}"
+  },
+  "resetBreaker": {
+    "message": "I-reset ang Breaker"
+  },
+  "resetConfirm": {
+    "message": "I-click ulit para kumpirmahin"
+  },
+  "recentAudits": {
+    "message": "Mga kamakailang audit"
+  },
+  "clearLog": {
+    "message": "I-clear ang Log"
+  },
+  "copyReport": {
+    "message": "Kopyahin ang Report"
+  },
+  "statRuns": {
+    "message": "Mga takbo"
+  },
+  "statIssues": {
+    "message": "Mga isyu"
+  },
+  "statBlocked": {
+    "message": "Na-block"
+  },
+  "jump": {
+    "message": "Pumunta sa element"
+  },
+  "frameMain": {
+    "message": "Pangunahing page"
+  },
+  "frameChild": {
+    "message": "iframe {n}"
+  },
+  "statusOk": {
+    "message": "OK"
+  },
+  "statusWarning": {
+    "message": "Babala"
+  },
+  "statusError": {
+    "message": "Error"
+  },
+  "statusBlocked": {
+    "message": "Na-block"
+  },
+  "statusUnsupported": {
+    "message": "Hindi suportadong page"
+  },
+  "jumpDone": {
+    "message": "Na-highlight sa loob ng 3 segundo."
+  },
+  "jumpStale": {
+    "message": "Nagbago ang page. I-run ulit ang audit."
+  },
+  "jumpNotFound": {
+    "message": "Wala na sa page ang element."
+  },
+  "copied": {
+    "message": "Nakopya ang report ({format})."
+  },
+  "copyNone": {
+    "message": "Mag-run muna ng audit."
+  },
+  "logEmpty": {
+    "message": "Wala pang audit."
+  },
+  "blockedMsg": {
+    "message": "Nag-trip ang breaker. I-reset ito para makapag-run ulit."
+  },
+  "unsupportedMsg": {
+    "message": "Magbukas ng http o https na page para ma-audit."
+  },
+  "langLabel": {
+    "message": "Wika"
+  },
+  "kindOpenai": {
+    "message": "Pattern ng API key (sk-)"
+  },
+  "kindGoogle": {
+    "message": "Pattern ng API key (AIza)"
+  },
+  "kindGithub": {
+    "message": "Pattern ng token (ghp_)"
+  },
+  "kindLarge": {
+    "message": "Sobrang haba ng text"
+  },
+  "clearDone": {
+    "message": "Na-clear ang log."
+  },
+  "errorGeneric": {
+    "message": "May nangyaring mali: {message}"
+  },
+  "noFindings": {
+    "message": "Walang nakitang isyu."
+  }
+}

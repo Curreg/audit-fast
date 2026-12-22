@@ -1,0 +1,26 @@
+{
+  "UserPromptSubmit": [
+    {
+      "matcher": "",
+      "hooks": [
+        { "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/scripts/guard.mjs\" UserPromptSubmit", "timeout": 5 }
+      ]
+    }
+  ],
+  "PreToolUse": [
+    {
+      "matcher": "^(local_)?(computer|computer_use|cua|browser_tab)(_.*)?$|^mcp__(computer|cua)[^_]*__.*$|^mcp__.*__(computer|cua)(_.*)?$|^(local_)?exec$|^(Bash|PowerShell|run_command|mcp__workspace__bash|get_output|write_to_process)$",
+      "hooks": [
+        { "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/scripts/guard.mjs\" PreToolUse", "timeout": 5 }
+      ]
+    }
+  ],
+  "PostToolUse": [
+    {
+      "matcher": "^(local_)?exec$|^(Bash|PowerShell|run_command|mcp__workspace__bash|get_output)$",
+      "hooks": [
+        { "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/scripts/guard.mjs\" PostToolUse", "timeout": 5 }
+      ]
+    }
+  ]
+}

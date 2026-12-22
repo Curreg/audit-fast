@@ -1,0 +1,37 @@
+{
+  "name": "@curreg/audit-fast-mcp-server",
+  "version": "1.0.0",
+  "description": "Zero-dependency read-only batch audit, config syntax, leak scan, and fail-fast policy MCP server.",
+  "type": "module",
+  "bin": {
+    "audit-fast-mcp-server": "bin/audit-fast-mcp.mjs"
+  },
+  "files": [
+    "bin/",
+    "lib/",
+    "README.md",
+    "LICENSE",
+    "SECURITY.md"
+  ],
+  "scripts": {
+    "start": "node bin/audit-fast-mcp.mjs",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "mcp",
+    "mcp-server",
+    "audit-fast",
+    "read-only",
+    "fail-fast",
+    "security-scan"
+  ],
+  "author": "Curreg",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Curreg/audit-fast-mcp-server-npm.git"
+  }
+}

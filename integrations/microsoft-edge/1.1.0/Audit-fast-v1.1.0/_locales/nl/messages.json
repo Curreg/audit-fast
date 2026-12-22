@@ -1,0 +1,146 @@
+{
+  "appName": {
+    "message": "Audit Fast"
+  },
+  "statusActive": {
+    "message": "Actief"
+  },
+  "statusTripped": {
+    "message": "Getriggerd"
+  },
+  "runAudit": {
+    "message": "Alleen-lezen audit uitvoeren"
+  },
+  "hintIdle": {
+    "message": "Klik om het actieve tabblad te controleren. Er draait niets op de achtergrond."
+  },
+  "hintRunning": {
+    "message": "Pagina wordt gecontroleerd..."
+  },
+  "metricChars": {
+    "message": "Tekens"
+  },
+  "metricScripts": {
+    "message": "Scripts"
+  },
+  "metricKeys": {
+    "message": "Sleutel-treffers"
+  },
+  "metricFrames": {
+    "message": "Frames"
+  },
+  "seeMore": {
+    "message": "Meer zien"
+  },
+  "seeLess": {
+    "message": "Minder zien"
+  },
+  "breakerArmed": {
+    "message": "Stroomonderbreker: Gereed"
+  },
+  "breakerTripped": {
+    "message": "Stroomonderbreker: Getriggerd"
+  },
+  "breakerMsgArmed": {
+    "message": "Gereed. Audits draaien alleen na een klik."
+  },
+  "breakerMsgTripped": {
+    "message": "Gestopt bij \"{stage}\": {message}"
+  },
+  "resetBreaker": {
+    "message": "Onderbreker resetten"
+  },
+  "resetConfirm": {
+    "message": "Klik nogmaals om te bevestigen"
+  },
+  "recentAudits": {
+    "message": "Recente audits"
+  },
+  "clearLog": {
+    "message": "Log wissen"
+  },
+  "copyReport": {
+    "message": "Rapport kopiëren"
+  },
+  "statRuns": {
+    "message": "Uitvoeringen"
+  },
+  "statIssues": {
+    "message": "Problemen"
+  },
+  "statBlocked": {
+    "message": "Geblokkeerd"
+  },
+  "jump": {
+    "message": "Naar element springen"
+  },
+  "frameMain": {
+    "message": "Hoofdpagina"
+  },
+  "frameChild": {
+    "message": "iframe {n}"
+  },
+  "statusOk": {
+    "message": "OK"
+  },
+  "statusWarning": {
+    "message": "Waarschuwing"
+  },
+  "statusError": {
+    "message": "Fout"
+  },
+  "statusBlocked": {
+    "message": "Geblokkeerd"
+  },
+  "statusUnsupported": {
+    "message": "Pagina niet ondersteund"
+  },
+  "jumpDone": {
+    "message": "3 seconden gemarkeerd."
+  },
+  "jumpStale": {
+    "message": "De pagina is veranderd. Voer de audit opnieuw uit."
+  },
+  "jumpNotFound": {
+    "message": "Element staat niet meer op de pagina."
+  },
+  "copied": {
+    "message": "Rapport gekopieerd ({format})."
+  },
+  "copyNone": {
+    "message": "Voer eerst een audit uit."
+  },
+  "logEmpty": {
+    "message": "Nog geen audits."
+  },
+  "blockedMsg": {
+    "message": "De onderbreker is getriggerd. Reset hem om opnieuw te starten."
+  },
+  "unsupportedMsg": {
+    "message": "Open een http- of https-pagina om te auditen."
+  },
+  "langLabel": {
+    "message": "Taal"
+  },
+  "kindOpenai": {
+    "message": "API-sleutelpatroon (sk-)"
+  },
+  "kindGoogle": {
+    "message": "API-sleutelpatroon (AIza)"
+  },
+  "kindGithub": {
+    "message": "Tokenpatroon (ghp_)"
+  },
+  "kindLarge": {
+    "message": "Zeer lange tekst"
+  },
+  "clearDone": {
+    "message": "Log gewist."
+  },
+  "errorGeneric": {
+    "message": "Er ging iets mis: {message}"
+  },
+  "noFindings": {
+    "message": "Geen bevindingen."
+  }
+}

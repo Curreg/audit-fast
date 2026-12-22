@@ -1,0 +1,11 @@
+{
+  "context_servers": {
+    "audit-fast": {
+      "command": "node",
+      "args": [
+        "C:\\path\\to\\audit-fast-mcp-server-npm\\bin\\audit-fast-mcp.mjs"
+      ],
+      "env": {}
+    }
+  }
+}

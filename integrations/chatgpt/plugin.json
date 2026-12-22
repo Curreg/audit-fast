@@ -1,0 +1,37 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "audit-fast",
+  "version": "0.1.1",
+  "description": "Concise, read-only consistency checks for workspace files.",
+  "author": {
+    "name": "Curreg"
+  },
+  "license": "MIT",
+  "keywords": [
+    "audit",
+    "read-only",
+    "fail-fast",
+    "diagnostics",
+    "cross-check",
+    "token-saver"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Audit Fast",
+        "shortDescription": "Fast audits, zero retry loops",
+        "longDescription": "Read-only batch audits across files and configs with concise findings and fail-fast retry rules.",
+        "developerName": "Curreg",
+        "category": "Diagnostics",
+        "websiteURL": "https://github.com/Curreg/audit-fast",
+        "capabilities": [
+          "Read"
+        ],
+        "defaultPrompt": "Use Audit Fast to cross-check the files in this workspace.",
+        "logo": "./assets/icon.png",
+        "composerIcon": "./assets/icon.png",
+        "brandColor": "#6172FB"
+      }
+    }
+  }
+}

@@ -1,0 +1,146 @@
+{
+  "appName": {
+    "message": "Audit Fast"
+  },
+  "statusActive": {
+    "message": "運作中"
+  },
+  "statusTripped": {
+    "message": "已熔斷"
+  },
+  "runAudit": {
+    "message": "執行唯讀稽核"
+  },
+  "hintIdle": {
+    "message": "點擊即可稽核目前分頁，不會在背景執行。"
+  },
+  "hintRunning": {
+    "message": "正在稽核頁面..."
+  },
+  "metricChars": {
+    "message": "字元數"
+  },
+  "metricScripts": {
+    "message": "指令碼"
+  },
+  "metricKeys": {
+    "message": "金鑰命中"
+  },
+  "metricFrames": {
+    "message": "框架"
+  },
+  "seeMore": {
+    "message": "查看詳情"
+  },
+  "seeLess": {
+    "message": "收合詳情"
+  },
+  "breakerArmed": {
+    "message": "熔斷器：待命"
+  },
+  "breakerTripped": {
+    "message": "熔斷器：已觸發"
+  },
+  "breakerMsgArmed": {
+    "message": "就緒。僅在點擊時稽核。"
+  },
+  "breakerMsgTripped": {
+    "message": "在「{stage}」停止：{message}"
+  },
+  "resetBreaker": {
+    "message": "重設熔斷器"
+  },
+  "resetConfirm": {
+    "message": "再按一次以確認"
+  },
+  "recentAudits": {
+    "message": "最近稽核"
+  },
+  "clearLog": {
+    "message": "清除紀錄"
+  },
+  "copyReport": {
+    "message": "複製報告"
+  },
+  "statRuns": {
+    "message": "執行"
+  },
+  "statIssues": {
+    "message": "問題"
+  },
+  "statBlocked": {
+    "message": "已攔截"
+  },
+  "jump": {
+    "message": "跳至元素"
+  },
+  "frameMain": {
+    "message": "主頁面"
+  },
+  "frameChild": {
+    "message": "iframe {n}"
+  },
+  "statusOk": {
+    "message": "正常"
+  },
+  "statusWarning": {
+    "message": "警告"
+  },
+  "statusError": {
+    "message": "錯誤"
+  },
+  "statusBlocked": {
+    "message": "已攔截"
+  },
+  "statusUnsupported": {
+    "message": "不支援的頁面"
+  },
+  "jumpDone": {
+    "message": "已反白顯示 3 秒。"
+  },
+  "jumpStale": {
+    "message": "頁面已變更，請重新稽核。"
+  },
+  "jumpNotFound": {
+    "message": "該元素已不在頁面上。"
+  },
+  "copied": {
+    "message": "報告已複製（{format}）。"
+  },
+  "copyNone": {
+    "message": "請先執行一次稽核。"
+  },
+  "logEmpty": {
+    "message": "尚無稽核紀錄。"
+  },
+  "blockedMsg": {
+    "message": "熔斷器已觸發，請先重設。"
+  },
+  "unsupportedMsg": {
+    "message": "請開啟 http 或 https 頁面再稽核。"
+  },
+  "langLabel": {
+    "message": "語言"
+  },
+  "kindOpenai": {
+    "message": "API 金鑰模式（sk-）"
+  },
+  "kindGoogle": {
+    "message": "API 金鑰模式（AIza）"
+  },
+  "kindGithub": {
+    "message": "權杖模式（ghp_）"
+  },
+  "kindLarge": {
+    "message": "文字過長"
+  },
+  "clearDone": {
+    "message": "紀錄已清除。"
+  },
+  "errorGeneric": {
+    "message": "發生錯誤：{message}"
+  },
+  "noFindings": {
+    "message": "沒有發現問題。"
+  }
+}

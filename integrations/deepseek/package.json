@@ -1,0 +1,25 @@
+{
+  "name": "@curreg/dsh-audit-fast",
+  "version": "0.1.1",
+  "private": true,
+  "description": "Agent preset audit-fast: PTC batch audit and cross-check for Windows PowerShell, without Computer use.",
+  "type": "module",
+  "exports": {
+    ".": "./index.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "cordis.patch.yml",
+    "README.md",
+    "locale/*.json",
+    "icon.svg"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  }
+}

@@ -1,0 +1,146 @@
+{
+  "appName": {
+    "message": "Audit Fast"
+  },
+  "statusActive": {
+    "message": "Activo"
+  },
+  "statusTripped": {
+    "message": "Detenido"
+  },
+  "runAudit": {
+    "message": "Ejecutar auditoría de solo lectura"
+  },
+  "hintIdle": {
+    "message": "Haz clic para auditar la pestaña activa. Nada se ejecuta en segundo plano."
+  },
+  "hintRunning": {
+    "message": "Auditando la página..."
+  },
+  "metricChars": {
+    "message": "Caracteres"
+  },
+  "metricScripts": {
+    "message": "Scripts"
+  },
+  "metricKeys": {
+    "message": "Coincidencias de claves"
+  },
+  "metricFrames": {
+    "message": "Marcos"
+  },
+  "seeMore": {
+    "message": "Ver más"
+  },
+  "seeLess": {
+    "message": "Ver menos"
+  },
+  "breakerArmed": {
+    "message": "Interruptor: Listo"
+  },
+  "breakerTripped": {
+    "message": "Interruptor: Activado"
+  },
+  "breakerMsgArmed": {
+    "message": "Listo. Las auditorías solo se ejecutan al hacer clic."
+  },
+  "breakerMsgTripped": {
+    "message": "Detenido en «{stage}»: {message}"
+  },
+  "resetBreaker": {
+    "message": "Restablecer interruptor"
+  },
+  "resetConfirm": {
+    "message": "Haz clic otra vez para confirmar"
+  },
+  "recentAudits": {
+    "message": "Auditorías recientes"
+  },
+  "clearLog": {
+    "message": "Borrar registro"
+  },
+  "copyReport": {
+    "message": "Copiar informe"
+  },
+  "statRuns": {
+    "message": "Ejecuciones"
+  },
+  "statIssues": {
+    "message": "Problemas"
+  },
+  "statBlocked": {
+    "message": "Bloqueadas"
+  },
+  "jump": {
+    "message": "Ir al elemento"
+  },
+  "frameMain": {
+    "message": "Página principal"
+  },
+  "frameChild": {
+    "message": "iframe {n}"
+  },
+  "statusOk": {
+    "message": "Correcto"
+  },
+  "statusWarning": {
+    "message": "Aviso"
+  },
+  "statusError": {
+    "message": "Error"
+  },
+  "statusBlocked": {
+    "message": "Bloqueada"
+  },
+  "statusUnsupported": {
+    "message": "Página no compatible"
+  },
+  "jumpDone": {
+    "message": "Resaltado durante 3 segundos."
+  },
+  "jumpStale": {
+    "message": "La página cambió. Vuelve a auditar."
+  },
+  "jumpNotFound": {
+    "message": "El elemento ya no está en la página."
+  },
+  "copied": {
+    "message": "Informe copiado ({format})."
+  },
+  "copyNone": {
+    "message": "Primero ejecuta una auditoría."
+  },
+  "logEmpty": {
+    "message": "Aún no hay auditorías."
+  },
+  "blockedMsg": {
+    "message": "El interruptor está activado. Restablécelo para volver a ejecutar."
+  },
+  "unsupportedMsg": {
+    "message": "Abre una página http o https para auditarla."
+  },
+  "langLabel": {
+    "message": "Idioma"
+  },
+  "kindOpenai": {
+    "message": "Patrón de clave API (sk-)"
+  },
+  "kindGoogle": {
+    "message": "Patrón de clave API (AIza)"
+  },
+  "kindGithub": {
+    "message": "Patrón de token (ghp_)"
+  },
+  "kindLarge": {
+    "message": "Texto muy largo"
+  },
+  "clearDone": {
+    "message": "Registro borrado."
+  },
+  "errorGeneric": {
+    "message": "Algo salió mal: {message}"
+  },
+  "noFindings": {
+    "message": "Sin hallazgos."
+  }
+}

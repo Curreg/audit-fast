@@ -1,0 +1,78 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { analyzeFiles, formatReport, isSupportedTextFile } from '../src/audit.js';
+
+const inventory = ['package.json', 'README.md', 'locale/en.json', 'locale/es.json', 'assets/logo.png'];
+
+test('supports declared text formats and excludes binaries and secret env files', () => {
+  assert.equal(isSupportedTextFile('src/main.ts'), true);
+  assert.equal(isSupportedTextFile('config/settings.yaml'), true);
+  assert.equal(isSupportedTextFile('logo.png'), false);
+  assert.equal(isSupportedTextFile('.env'), false);
+  assert.equal(isSupportedTextFile('.env.example'), true);
+});
+
+test('reports JSONC and YAML syntax errors', () => {
+  const result = analyzeFiles([
+    { relativePath: 'broken.json', text: '{ "enabled": true,, }' },
+    { relativePath: 'broken.yaml', text: 'items:\n  - one\n    invalid: yes\n' }
+  ]);
+  assert.ok(result.issues.some((issue) => issue.ruleId === 'json-syntax'));
+  assert.ok(result.issues.some((issue) => issue.ruleId === 'yaml-syntax'));
+});
+
+test('reports missing Markdown links but accepts existing local assets', () => {
+  const result = analyzeFiles([
+    { relativePath: 'README.md', text: '[present](./assets/logo.png)\n[missing](./docs/absent.md)' }
+  ], inventory);
+  const missing = result.issues.filter((issue) => issue.ruleId === 'missing-file-reference');
+  assert.equal(missing.length, 1);
+  assert.match(missing[0].message, /docs\/absent\.md/);
+});
+
+test('matches local reference paths case-insensitively on Windows', () => {
+  const assetPath = process.platform === 'win32' ? 'Assets/Logo.png' : 'assets/logo.png';
+  const result = analyzeFiles([
+    { relativePath: 'README.md', text: '[logo](./assets/logo.png)' }
+  ], [assetPath]);
+  assert.equal(result.issues.filter((issue) => issue.ruleId === 'missing-file-reference').length, 0);
+});
+
+test('compares locale key sets and redacts detected exposure values', () => {
+  const result = analyzeFiles([
+    { relativePath: 'locale/en.json', text: '{"hello":"Hello","nested":{"ok":true}}' },
+    { relativePath: 'locale/es.json', text: '{"hello":"Hola"}' },
+    { relativePath: 'src/config.js', text: 'const home = "C:\\Users\\alice\\project";\nconst api_key = "sk_live_123456789012345";' }
+  ], inventory);
+  assert.ok(result.issues.some((issue) => issue.ruleId === 'locale-keys'));
+  assert.ok(result.issues.some((issue) => issue.ruleId === 'local-user-path'));
+  assert.ok(result.issues.some((issue) => issue.ruleId === 'possible-secret'));
+  assert.doesNotMatch(formatReport(result), /alice|sk_live_123456789012345/);
+});
+
+test('compares sibling config keys and detects common token formats without printing them', () => {
+  const token = 'ghp_abcdefghijklmnopqrstuvwxyz123456';
+  const result = analyzeFiles([
+    { relativePath: 'config/dev.json', text: '{"host":"localhost","port":3000}' },
+    { relativePath: 'config/prod.json', text: '{"host":"example.test"}' },
+    { relativePath: 'src/token.js', text: `const token = "${token}";` }
+  ], ['config/dev.json', 'config/prod.json']);
+  assert.ok(result.issues.some((issue) => issue.ruleId === 'config-keys'));
+  assert.ok(result.issues.some((issue) => issue.ruleId === 'possible-secret'));
+  assert.doesNotMatch(formatReport(result), /ghp_abcdefghijklmnopqrstuvwxyz123456/);
+});
+
+test('never includes contents of .env files in scanned sources', () => {
+  const result = analyzeFiles([
+    { relativePath: '.env', text: 'API_KEY=should_never_be_read' },
+    { relativePath: 'src/app.js', text: 'console.log("ok")' }
+  ]);
+  assert.equal(result.filesScanned, 1);
+  assert.deepEqual(result.skippedFiles, ['.env']);
+  assert.doesNotMatch(formatReport(result), /should_never_be_read/);
+});
+
+test('includes partial-scan notices in formatted reports', () => {
+  const report = formatReport({ filesScanned: 2, skippedFiles: [], issues: [], notices: ['Inventory limit reached.'] });
+  assert.match(report, /Inventory limit reached/);
+});

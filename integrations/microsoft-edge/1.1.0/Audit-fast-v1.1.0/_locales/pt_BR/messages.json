@@ -1,0 +1,146 @@
+{
+  "appName": {
+    "message": "Audit Fast"
+  },
+  "statusActive": {
+    "message": "Ativo"
+  },
+  "statusTripped": {
+    "message": "Interrompido"
+  },
+  "runAudit": {
+    "message": "Executar auditoria somente leitura"
+  },
+  "hintIdle": {
+    "message": "Clique para auditar a aba ativa. Nada roda em segundo plano."
+  },
+  "hintRunning": {
+    "message": "Auditando a página..."
+  },
+  "metricChars": {
+    "message": "Caracteres"
+  },
+  "metricScripts": {
+    "message": "Scripts"
+  },
+  "metricKeys": {
+    "message": "Ocorrências de chave"
+  },
+  "metricFrames": {
+    "message": "Frames"
+  },
+  "seeMore": {
+    "message": "Ver mais"
+  },
+  "seeLess": {
+    "message": "Ver menos"
+  },
+  "breakerArmed": {
+    "message": "Disjuntor: Pronto"
+  },
+  "breakerTripped": {
+    "message": "Disjuntor: Acionado"
+  },
+  "breakerMsgArmed": {
+    "message": "Pronto. As auditorias rodam somente ao clicar."
+  },
+  "breakerMsgTripped": {
+    "message": "Parou em \"{stage}\": {message}"
+  },
+  "resetBreaker": {
+    "message": "Redefinir disjuntor"
+  },
+  "resetConfirm": {
+    "message": "Clique de novo para confirmar"
+  },
+  "recentAudits": {
+    "message": "Auditorias recentes"
+  },
+  "clearLog": {
+    "message": "Limpar log"
+  },
+  "copyReport": {
+    "message": "Copiar relatório"
+  },
+  "statRuns": {
+    "message": "Execuções"
+  },
+  "statIssues": {
+    "message": "Problemas"
+  },
+  "statBlocked": {
+    "message": "Bloqueadas"
+  },
+  "jump": {
+    "message": "Ir ao elemento"
+  },
+  "frameMain": {
+    "message": "Página principal"
+  },
+  "frameChild": {
+    "message": "iframe {n}"
+  },
+  "statusOk": {
+    "message": "OK"
+  },
+  "statusWarning": {
+    "message": "Aviso"
+  },
+  "statusError": {
+    "message": "Erro"
+  },
+  "statusBlocked": {
+    "message": "Bloqueada"
+  },
+  "statusUnsupported": {
+    "message": "Página não suportada"
+  },
+  "jumpDone": {
+    "message": "Destacado por 3 segundos."
+  },
+  "jumpStale": {
+    "message": "A página mudou. Execute a auditoria novamente."
+  },
+  "jumpNotFound": {
+    "message": "O elemento não está mais na página."
+  },
+  "copied": {
+    "message": "Relatório copiado ({format})."
+  },
+  "copyNone": {
+    "message": "Execute uma auditoria primeiro."
+  },
+  "logEmpty": {
+    "message": "Nenhuma auditoria ainda."
+  },
+  "blockedMsg": {
+    "message": "O disjuntor foi acionado. Redefina para executar de novo."
+  },
+  "unsupportedMsg": {
+    "message": "Abra uma página http ou https para auditar."
+  },
+  "langLabel": {
+    "message": "Idioma"
+  },
+  "kindOpenai": {
+    "message": "Padrão de chave de API (sk-)"
+  },
+  "kindGoogle": {
+    "message": "Padrão de chave de API (AIza)"
+  },
+  "kindGithub": {
+    "message": "Padrão de token (ghp_)"
+  },
+  "kindLarge": {
+    "message": "Texto muito grande"
+  },
+  "clearDone": {
+    "message": "Log limpo."
+  },
+  "errorGeneric": {
+    "message": "Algo deu errado: {message}"
+  },
+  "noFindings": {
+    "message": "Nenhum achado."
+  }
+}

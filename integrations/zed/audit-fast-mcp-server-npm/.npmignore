@@ -1,0 +1,7 @@
+test/
+scripts/
+extras/
+*.zip
+*.tgz
+.gitignore
+GUIDE_EN.md

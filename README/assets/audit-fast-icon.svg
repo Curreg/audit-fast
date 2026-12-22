@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg id="Layer_1" xmlns="http://www.w3.org/2000/svg" version="1.1" viewBox="0 0 36 36">
+  <!-- Generator: Adobe Illustrator 30.8.2, SVG Export Plug-In . SVG Version: 2.1.4 Build 7)  -->
+  <defs>
+    <style>
+      .st0 {
+        stroke: #b5e2f8;
+        stroke-width: 2px;
+      }
+
+      .st0, .st1 {
+        stroke-linecap: round;
+      }
+
+      .st0, .st1, .st2 {
+        fill: none;
+      }
+
+      .st1 {
+        stroke: #4d62e1;
+        stroke-width: 3px;
+      }
+
+      .st3 {
+        fill: #70c6d9;
+      }
+
+      .st2 {
+        stroke: #6172fb;
+        stroke-width: 2.8px;
+      }
+    </style>
+  </defs>
+  <path class="st1" d="M24.49,23.2l7.46,7.46"/>
+  <ellipse class="st2" cx="18.75" cy="17.22" rx="7.95" ry="8"/>
+  <path class="st3" d="M15.58,18.79l1.5-4.25c.25-.71.92-1.19,1.68-1.19h0c.75,0,1.43.48,1.68,1.19l1.49,4.23c.4,1.14-.44,2.33-1.65,2.33h0c-.07-.79-.73-1.4-1.52-1.4-.79,0-1.47.61-1.54,1.4h0c-1.19,0-2.03-1.18-1.63-2.31ZM18.75,18.44h0c.39,0,.67-.37.56-.75l-.56-1.93-.57,1.93c-.11.38.17.75.56.75Z"/>
+  <path class="st0" d="M26.42,30.2c-.6,1.04-1.72,1.74-3,1.74h-11.3c-1.91,0-3.46-1.55-3.46-3.46v-5.1"/>
+  <path class="st0" d="M8.65,11.49v-1.38c0-1.91,1.55-3.46,3.46-3.46h11.3c1.65,0,3.04,1.16,3.38,2.71"/>
+  <path class="st0" d="M22.88,27.64c-.6,1.03-1.71,1.72-2.99,1.72h-7.76"/>
+  <path class="st0" d="M5.98,28.17c-.53-.61-.85-1.4-.85-2.27V7.51c0-1.91,1.55-3.46,3.46-3.46h11.3c1.16,0,2.19.58,2.82,1.46"/>
+</svg>

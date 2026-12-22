@@ -7576,16 +7576,23 @@ function containsCredential(text) {
 function normalizeRelativePath(value) {
   return import_node_path.default.posix.normalize(value.replaceAll("\\", "/")).replace(/^\.\//, "").replace(/(.)\/+$/, "$1");
 }
-function inventoryWithDirectories(inventoryPaths) {
-  const inventory = /* @__PURE__ */ new Set();
-  for (const inventoryPath of inventoryPaths) {
-    let current = inventoryKey(inventoryPath);
-    while (current && current !== "." && current !== "/" && !inventory.has(current)) {
-      inventory.add(current);
+function buildInventory(inventoryPaths) {
+  const files = new Set(inventoryPaths.map(inventoryKey));
+  const directories = /* @__PURE__ */ new Set();
+  for (const file of files) {
+    let current = import_node_path.default.posix.dirname(file);
+    while (current && current !== "." && current !== "/" && !directories.has(current)) {
+      directories.add(current);
       current = import_node_path.default.posix.dirname(current);
     }
   }
-  return inventory;
+  return { files, directories };
+}
+function referenceExists(inventory, resolved, reference) {
+  const key = inventoryKey(resolved.path);
+  if (reference.image) return !resolved.directoryOnly && inventory.files.has(key);
+  if (resolved.directoryOnly) return inventory.directories.has(key);
+  return inventory.files.has(key) || inventory.directories.has(key);
 }
 function inventoryKey(value) {
   const normalized = normalizeRelativePath(value);
@@ -7658,11 +7665,17 @@ function isLocalPathLike(value) {
   if (candidate.startsWith("./") || candidate.startsWith("../")) return true;
   return /[\\/]/.test(candidate) && /\.[A-Za-z0-9]{1,10}$/.test(candidate);
 }
+function isEscaped(text, offset) {
+  let backslashes = 0;
+  for (let index = offset - 1; index >= 0 && text[index] === "\\"; index -= 1) backslashes += 1;
+  return backslashes % 2 === 1;
+}
 function markdownReferences(text) {
   const results = [];
   const pattern = /!?\[[^\]]*\]\(\s*(?:<([^>]+)>|([^\s)]+))[^)]*\)/g;
   for (const match of text.matchAll(pattern)) {
-    results.push({ target: match[1] ?? match[2], offset: match.index ?? 0 });
+    const offset = match.index ?? 0;
+    results.push({ target: match[1] ?? match[2], offset, image: match[0].startsWith("!") && !isEscaped(text, offset) });
   }
   return results;
 }
@@ -7676,7 +7689,7 @@ function resolveReference(sourcePath, target) {
   if (!cleanTarget || !isLocalPathLike(cleanTarget) || /^[A-Za-z]:/.test(cleanTarget)) return void 0;
   const resolved = normalizeRelativePath(import_node_path.default.posix.join(import_node_path.default.posix.dirname(sourcePath), cleanTarget));
   if (resolved === ".." || resolved.startsWith("../")) return void 0;
-  return resolved;
+  return { path: resolved, directoryOnly: /[\\/]$/.test(cleanTarget) };
 }
 function sourceReferences(source, parsedValue) {
   const references = markdownReferences(source.text);
@@ -7740,7 +7753,7 @@ function analyzeFiles(inputSources, inventoryPaths = []) {
   const issues = [];
   const skippedFiles = [];
   const sources = [];
-  const inventory = inventoryWithDirectories(inventoryPaths);
+  const inventory = buildInventory(inventoryPaths);
   const parsedByPath = /* @__PURE__ */ new Map();
   for (const input of inputSources) {
     const relativePath = normalizeRelativePath(input.relativePath);
@@ -7759,8 +7772,8 @@ function analyzeFiles(inputSources, inventoryPaths = []) {
     const parsedValue = parsedByPath.get(source.relativePath);
     for (const reference of sourceReferences(source, parsedValue)) {
       const resolved = resolveReference(source.relativePath, reference.target);
-      if (!resolved || inventory.has(inventoryKey(resolved))) continue;
-      const shown = containsCredential(resolved) ? "[redacted: reference resembles a credential]" : resolved;
+      if (!resolved || referenceExists(inventory, resolved, reference)) continue;
+      const shown = containsCredential(resolved.path) ? "[redacted: reference resembles a credential]" : resolved.path;
       addIssue(issues, "missing-file-reference", "warning", source.relativePath, lineAt(source.text, reference.offset), `Local file reference does not exist in the visible workspace: ${shown}.`);
     }
   }

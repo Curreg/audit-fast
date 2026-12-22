@@ -30,6 +30,18 @@ test('reports missing Markdown links but accepts existing local assets', () => {
   assert.match(missing[0].message, /docs\/absent\.md/);
 });
 
+test('redacts credentials in missing file references', () => {
+  const token = 'ghp_abcdefghijklmnopqrstuvwxyz123456';
+  const result = analyzeFiles([
+    { relativePath: 'README.md', text: `[a](./docs/guide.md?token=${token})\n[b](./docs/${token}.md)\n[c](./docs/api_key=supersecretvalue123/x.md)\n[d](./docs/page.md#access_token=abcdefghijklmnop)` }
+  ], inventory);
+  const missing = result.issues.filter((issue) => issue.ruleId === 'missing-file-reference');
+  assert.equal(missing.length, 4);
+  const report = formatReport(result);
+  assert.doesNotMatch(report, /ghp_abcdefghijklmnopqrstuvwxyz123456|supersecretvalue123|abcdefghijklmnop/);
+  assert.match(missing[0].message, /docs\/guide\.md\.$/);
+});
+
 test('matches local reference paths case-insensitively on Windows', () => {
   const assetPath = process.platform === 'win32' ? 'Assets/Logo.png' : 'assets/logo.png';
   const result = analyzeFiles([

@@ -15,6 +15,15 @@ const PATH_FIELDS = new Set([
   'stylesheet', 'target'
 ]);
 const MAX_FINDINGS = 500;
+const SECRET_PATTERN = /(?:api[_-]?key|secret|access[_-]?token|password|passwd|authorization)\s*["']?\s*[:=]\s*["']?([A-Za-z0-9._~+/-]{12,})/i;
+const PLACEHOLDER_PATTERN = /^(?:your[_ -].*|change[_ -]me|example|placeholder|<.*>|\$\{.*\})$/i;
+const KNOWN_TOKEN_PATTERN = /(?:gh[pousr]_[A-Za-z0-9_]{20,}|github_pat_[A-Za-z0-9_]{20,}|AKIA[0-9A-Z]{16}|sk_live_[A-Za-z0-9]{16,})/;
+
+function containsCredential(text) {
+  if (KNOWN_TOKEN_PATTERN.test(text)) return true;
+  const secretMatch = text.match(SECRET_PATTERN);
+  return Boolean(secretMatch && !PLACEHOLDER_PATTERN.test(secretMatch[1]));
+}
 
 function normalizeRelativePath(value) {
   return path.posix.normalize(value.replaceAll('\\', '/')).replace(/^\.\//, '');
@@ -135,16 +144,12 @@ function sourceReferences(source, parsedValue) {
 function checkExposures(source, issues) {
   const lines = source.text.split(/\r?\n/);
   const localPathPattern = /(?:\b[A-Za-z]:[\\/](?:Users|Documents and Settings)[\\/][^\\/\s"'`]+|\/(?:home|Users)\/[^/\s"'`]+)/i;
-  const secretPattern = /(?:api[_-]?key|secret|access[_-]?token|password|passwd|authorization)\s*["']?\s*[:=]\s*["']?([A-Za-z0-9._~+/-]{12,})/i;
-  const placeholderPattern = /^(?:your[_ -].*|change[_ -]me|example|placeholder|<.*>|\$\{.*\})$/i;
-  const knownTokenPattern = /(?:gh[pousr]_[A-Za-z0-9_]{20,}|github_pat_[A-Za-z0-9_]{20,}|AKIA[0-9A-Z]{16}|sk_live_[A-Za-z0-9]{16,})/;
 
   lines.forEach((line, index) => {
     if (localPathPattern.test(line)) {
       addIssue(issues, 'local-user-path', 'warning', source.relativePath, index + 1, 'An absolute user-profile path may expose a local account name. The path is redacted.');
     }
-    const secretMatch = line.match(secretPattern);
-    if (knownTokenPattern.test(line) || (secretMatch && !placeholderPattern.test(secretMatch[1]))) {
+    if (containsCredential(line)) {
       addIssue(issues, 'possible-secret', 'warning', source.relativePath, index + 1, 'A value resembling a credential was detected. The value is redacted.');
     }
     if (/-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----/.test(line)) {
@@ -216,7 +221,10 @@ export function analyzeFiles(inputSources, inventoryPaths = []) {
     for (const reference of sourceReferences(source, parsedValue)) {
       const resolved = resolveReference(source.relativePath, reference.target);
       if (!resolved || inventory.has(inventoryKey(resolved))) continue;
-      addIssue(issues, 'missing-file-reference', 'warning', source.relativePath, lineAt(source.text, reference.offset), `Local file reference does not exist in the visible workspace: ${reference.target}.`);
+      const shown = containsCredential(resolved)
+        ? '[redacted: reference resembles a credential]'
+        : resolved;
+      addIssue(issues, 'missing-file-reference', 'warning', source.relativePath, lineAt(source.text, reference.offset), `Local file reference does not exist in the visible workspace: ${shown}.`);
     }
   }
 

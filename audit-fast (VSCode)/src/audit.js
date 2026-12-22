@@ -29,16 +29,24 @@ function normalizeRelativePath(value) {
   return path.posix.normalize(value.replaceAll('\\', '/')).replace(/^\.\//, '').replace(/(.)\/+$/, '$1');
 }
 
-function inventoryWithDirectories(inventoryPaths) {
-  const inventory = new Set();
-  for (const inventoryPath of inventoryPaths) {
-    let current = inventoryKey(inventoryPath);
-    while (current && current !== '.' && current !== '/' && !inventory.has(current)) {
-      inventory.add(current);
+function buildInventory(inventoryPaths) {
+  const files = new Set(inventoryPaths.map(inventoryKey));
+  const directories = new Set();
+  for (const file of files) {
+    let current = path.posix.dirname(file);
+    while (current && current !== '.' && current !== '/' && !directories.has(current)) {
+      directories.add(current);
       current = path.posix.dirname(current);
     }
   }
-  return inventory;
+  return { files, directories };
+}
+
+function referenceExists(inventory, resolved, reference) {
+  const key = inventoryKey(resolved.path);
+  if (reference.image) return !resolved.directoryOnly && inventory.files.has(key);
+  if (resolved.directoryOnly) return inventory.directories.has(key);
+  return inventory.files.has(key) || inventory.directories.has(key);
 }
 
 function inventoryKey(value) {
@@ -125,7 +133,7 @@ function markdownReferences(text) {
   const results = [];
   const pattern = /!?\[[^\]]*\]\(\s*(?:<([^>]+)>|([^\s)]+))[^)]*\)/g;
   for (const match of text.matchAll(pattern)) {
-    results.push({ target: match[1] ?? match[2], offset: match.index ?? 0 });
+    results.push({ target: match[1] ?? match[2], offset: match.index ?? 0, image: match[0].startsWith('!') });
   }
   return results;
 }
@@ -140,7 +148,7 @@ function resolveReference(sourcePath, target) {
   if (!cleanTarget || !isLocalPathLike(cleanTarget) || /^[A-Za-z]:/.test(cleanTarget)) return undefined;
   const resolved = normalizeRelativePath(path.posix.join(path.posix.dirname(sourcePath), cleanTarget));
   if (resolved === '..' || resolved.startsWith('../')) return undefined;
-  return resolved;
+  return { path: resolved, directoryOnly: /[\\/]$/.test(cleanTarget) };
 }
 
 function sourceReferences(source, parsedValue) {
@@ -211,7 +219,7 @@ export function analyzeFiles(inputSources, inventoryPaths = []) {
   const issues = [];
   const skippedFiles = [];
   const sources = [];
-  const inventory = inventoryWithDirectories(inventoryPaths);
+  const inventory = buildInventory(inventoryPaths);
   const parsedByPath = new Map();
 
   for (const input of inputSources) {
@@ -232,10 +240,10 @@ export function analyzeFiles(inputSources, inventoryPaths = []) {
     const parsedValue = parsedByPath.get(source.relativePath);
     for (const reference of sourceReferences(source, parsedValue)) {
       const resolved = resolveReference(source.relativePath, reference.target);
-      if (!resolved || inventory.has(inventoryKey(resolved))) continue;
-      const shown = containsCredential(resolved)
+      if (!resolved || referenceExists(inventory, resolved, reference)) continue;
+      const shown = containsCredential(resolved.path)
         ? '[redacted: reference resembles a credential]'
-        : resolved;
+        : resolved.path;
       addIssue(issues, 'missing-file-reference', 'warning', source.relativePath, lineAt(source.text, reference.offset), `Local file reference does not exist in the visible workspace: ${shown}.`);
     }
   }

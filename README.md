@@ -110,7 +110,6 @@ The per-platform folders and existing setup entry points are preserved:
 | Microsoft Edge screenshots | [Screenshot folder](./Screenshot%20extension%20%28Microsoft%20Edge%29/) |
 | VS Code | [README](./audit-fast%20%28VSCode%29/README.md) |
 | Zed | [English guide](./audit-fast%20%28Zed%29/GUIDE_EN.md) |
-| Repository graph | [Graph report](./graphify-out/GRAPH_REPORT.md) |
 
 The repository also retains its [Microsoft Edge package folders](./Audit-fast%20%28Microsoft%20Edge%29/), [Edge screenshot assets](./Screenshot%20extension%20%28Microsoft%20Edge%29/), and [README artwork and Edge promotional images](./README/assets/). These assets are not evidence of an Audit Fast workspace-audit integration for Edge.
 

@@ -65,10 +65,11 @@ test('resolves plugin manifest paths from the plugin root folder', () => {
     { relativePath: 'pkg/.codex-plugin/plugin.json', text: manifest('./assets/icon.png') },
     { relativePath: 'pkg/.devin-plugin/plugin.json', text: manifest('assets/icon.png') },
     { relativePath: 'other/.devin-plugin/plugin.json', text: manifest('assets/missing.png') },
-    { relativePath: 'pkg/config/settings.json', text: manifest('./assets/icon.png') }
-  ], ['pkg/assets/icon.png']);
+    { relativePath: 'pkg/config/settings.json', text: manifest('./assets/icon.png') },
+    { relativePath: 'pkg/.devin-plugin/README.md', text: '[sibling](./notes.md)\n[root-namesake](./assets/icon.png)' }
+  ], ['pkg/assets/icon.png', 'pkg/.devin-plugin/notes.md']);
   const missing = result.issues.filter((issue) => issue.ruleId === 'missing-file-reference');
-  assert.deepEqual([...new Set(missing.map((issue) => issue.file))], ['other/.devin-plugin/plugin.json', 'pkg/config/settings.json']);
+  assert.deepEqual([...new Set(missing.map((issue) => issue.file))], ['other/.devin-plugin/plugin.json', 'pkg/config/settings.json', 'pkg/.devin-plugin/README.md']);
   assert.match(missing[0].message, /other\/assets\/missing\.png\.$/);
 });
 

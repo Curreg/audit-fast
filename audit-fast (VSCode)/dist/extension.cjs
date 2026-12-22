@@ -7684,7 +7684,8 @@ function markdownReferences(text) {
 }
 function referenceBaseDirectory(sourcePath) {
   const directory = import_node_path.default.posix.dirname(sourcePath);
-  return PLUGIN_MANIFEST_DIRECTORIES.has(import_node_path.default.posix.basename(directory)) ? import_node_path.default.posix.dirname(directory) : directory;
+  const isPluginManifest = import_node_path.default.posix.basename(sourcePath) === "plugin.json" && PLUGIN_MANIFEST_DIRECTORIES.has(import_node_path.default.posix.basename(directory));
+  return isPluginManifest ? import_node_path.default.posix.dirname(directory) : directory;
 }
 function resolveReference(sourcePath, target) {
   let cleanTarget;

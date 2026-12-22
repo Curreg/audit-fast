@@ -150,7 +150,8 @@ function markdownReferences(text) {
 
 function referenceBaseDirectory(sourcePath) {
   const directory = path.posix.dirname(sourcePath);
-  return PLUGIN_MANIFEST_DIRECTORIES.has(path.posix.basename(directory)) ? path.posix.dirname(directory) : directory;
+  const isPluginManifest = path.posix.basename(sourcePath) === 'plugin.json' && PLUGIN_MANIFEST_DIRECTORIES.has(path.posix.basename(directory));
+  return isPluginManifest ? path.posix.dirname(directory) : directory;
 }
 
 function resolveReference(sourcePath, target) {

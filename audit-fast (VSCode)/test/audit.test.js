@@ -42,6 +42,15 @@ test('redacts credentials in missing file references', () => {
   assert.match(missing[0].message, /docs\/guide\.md\.$/);
 });
 
+test('accepts links to existing directories and reports missing ones', () => {
+  const result = analyzeFiles([
+    { relativePath: 'README.md', text: '[pkg](./audit-fast%20%28Antigravity%20CLI%29/)\n[assets](./README/assets/)\n[nested](<./audit-fast (Antigravity CLI)/src>)\n[gone](./audit-fast%20%28Missing%29/)' }
+  ], ['README.md', 'audit-fast (Antigravity CLI)/src/index.js', 'README/assets/logo.png']);
+  const missing = result.issues.filter((issue) => issue.ruleId === 'missing-file-reference');
+  assert.equal(missing.length, 1);
+  assert.match(missing[0].message, /audit-fast \(Missing\)\.$/);
+});
+
 test('matches local reference paths case-insensitively on Windows', () => {
   const assetPath = process.platform === 'win32' ? 'Assets/Logo.png' : 'assets/logo.png';
   const result = analyzeFiles([

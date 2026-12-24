@@ -1,0 +1,49 @@
+# DRAFT ONLY — GitHub ignores this file while its extension is .disabled.
+# To publish later, rename it to dsh-publish.yml after configuring an npm
+# Trusted Publisher for @curreg/dsh-audit-fast (repository Curreg/audit-fast,
+# workflow dsh-publish.yml), then push a matching tag such as dsh-v0.1.2.
+name: Publish DSH Audit Fast (draft)
+
+on:
+  push:
+    tags:
+      - 'dsh-v*'
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    if: github.repository == 'Curreg/audit-fast'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: 'audit-fast (Deepseek)'
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js with npm
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: Require tag and package version to match
+        shell: bash
+        run: |
+          version="$(node -p "require('./package.json').version")"
+          if [ "dsh-v${version}" != "${GITHUB_REF_NAME}" ]; then
+            echo "Tag ${GITHUB_REF_NAME} does not match dsh-v${version}" >&2
+            exit 1
+          fi
+
+      - name: Test before publishing
+        run: |
+          npm test
+          npm pack --dry-run
+
+      - name: Publish to npm with provenance
+        # No NODE_AUTH_TOKEN: npm Trusted Publishing provides short-lived OIDC credentials.
+        # Configure the trusted publisher on npmjs.com before enabling this workflow.
+        run: npm publish --access public --provenance

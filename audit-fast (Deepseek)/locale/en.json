@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "Audit Fast preset",
-    "description": "Adds the Audit Fast agent preset: PTC batch audit and cross-check for Windows PowerShell, with Computer use hidden and short fail-fast PowerShell calls."
+    "description": "Adds the Windows-only Audit Fast agent preset: token-efficient PTC audit and cross-check, with Computer use and runaway PowerShell calls blocked."
   }
 }

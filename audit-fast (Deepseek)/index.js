@@ -1,4 +1,5 @@
 import { existsSync } from 'node:fs'
+import { createRequire } from 'node:module'
 import path from 'node:path'
 import { pathToFileURL } from 'node:url'
 
@@ -6,31 +7,91 @@ export const name = 'audit-fast-policy'
 export const inject = ['tools', 'systemPrompt', 'ptcRuntime']
 
 const DEFAULT_PWSH_TIMEOUT_MS = 15_000
+const PTC_REGISTRY_PACKAGE = '@deepseek-ai/dsh-tool-registry-ptc'
 
-function locatePtcRegistry() {
+/**
+ * Find the installed DSH PTC registry without assuming a single install layout.
+ * Throws an actionable error before any dynamic import is attempted.
+ */
+export function locatePtcRegistry({
+  env = process.env,
+  resourcesPath = process.resourcesPath,
+  execPath = process.execPath,
+  fileExists = existsSync,
+} = {}) {
   const candidates = []
-  const installDir = process.env.DSH_INSTALL_DIR
+  const installDir = env.DSH_INSTALL_DIR
   if (installDir) {
     candidates.push(path.resolve(installDir, '..', 'dsh-tool-registry-ptc', 'lib', 'index.js'))
+    try {
+      const requireFromDsh = createRequire(path.join(installDir, 'package.json'))
+      const manifestPath = requireFromDsh.resolve(`${PTC_REGISTRY_PACKAGE}/package.json`)
+      candidates.push(path.join(path.dirname(manifestPath), 'lib', 'index.js'))
+    } catch {
+      // The sibling-path candidate above covers the packaged Desktop layout.
+    }
   }
-  if (typeof process.resourcesPath === 'string') {
-    candidates.push(path.join(process.resourcesPath, 'app.asar', 'dsh', 'node_modules', '@deepseek-ai', 'dsh-tool-registry-ptc', 'lib', 'index.js'))
+  if (typeof resourcesPath === 'string' && resourcesPath.length > 0) {
+    candidates.push(path.join(resourcesPath, 'app.asar', 'dsh', 'node_modules', '@deepseek-ai', 'dsh-tool-registry-ptc', 'lib', 'index.js'))
   }
-  candidates.push(path.join(path.dirname(process.execPath), 'resources', 'app.asar', 'dsh', 'node_modules', '@deepseek-ai', 'dsh-tool-registry-ptc', 'lib', 'index.js'))
-  return candidates.find((candidate) => existsSync(candidate)) ?? candidates[0]
+  if (typeof execPath === 'string' && execPath.length > 0) {
+    candidates.push(path.join(path.dirname(execPath), 'resources', 'app.asar', 'dsh', 'node_modules', '@deepseek-ai', 'dsh-tool-registry-ptc', 'lib', 'index.js'))
+  }
+  const searched = [...new Set(candidates)]
+  const found = searched.find((candidate) => fileExists(candidate))
+  if (found !== undefined) return found
+  const detail = searched.length > 0 ? ` Searched: ${searched.join('; ')}` : ''
+  throw new Error(
+    `audit-fast: cannot locate ${PTC_REGISTRY_PACKAGE}. ` +
+    'The installed DeepSeek Harness version or layout is not supported by this build ' +
+    '(tested target: Windows, DSH 0.4.x). Update DeepSeek Harness or @curreg/dsh-audit-fast and retry.' +
+    detail,
+  )
 }
 
-function isCuaTool(toolName) {
-  return /^cua(?:_|$)/.test(toolName) || toolName === 'computer_use'
+/** Match every legacy and prefixed name used by Computer-use tools. */
+export function isCuaTool(toolName) {
+  if (typeof toolName !== 'string') return false
+  return /^cua(?:_|$)/.test(toolName) || /^computer_use(?:_|$)/.test(toolName)
 }
 
-function pwshFailed(result) {
-  if (result?.isError === true) return true
-  const text = (result?.content ?? [])
+/**
+ * DSH Agents and their Sessions share one ID for ordinary sessions. Prefer the
+ * Session ID carried by the Agent so turn/start and disposal clear the same key.
+ */
+export function breakerId(agent) {
+  const id = agent?.session?.id ?? agent?.id
+  return typeof id === 'string' && id.length > 0 ? id : undefined
+}
+
+function resultText(result) {
+  return (result?.content ?? [])
     .filter((block) => block?.type === 'text')
     .map((block) => block.text)
     .join('\n')
-  return /\[exit code: (?!0\b)\d+\]|\[timed out after |\[still running after |\[sandbox: |\[stopped: |\[killed by signal: /.test(text)
+}
+
+const PWSH_MARKER_LINE = /^\[(?:exit code: (?!0\b)\d+|timed out after \d+ms|stopped: [^\]]+|killed by signal: [^\]]+|still running after \d+ms; moved to background job [^\]]+|sandbox: [^\]]+)\]$/
+
+/**
+ * Prefer DSH's structured pwsh value. Only fall back to a final marker line
+ * when no structured value is present, so command output containing marker-like
+ * text cannot trip the breaker by itself.
+ */
+export function pwshFailed(result) {
+  if (result?.isError === true) return true
+  const value = result?.value
+  if (value !== null && typeof value === 'object') {
+    if (value.kind === 'background') return false
+    if (value.kind === 'promoted' || value.timedOut === true || value.stopped !== undefined) return true
+    if (value.signal !== null && value.signal !== undefined) return true
+    if (value.sandbox?.denied === true || value.sandbox?.runnerFailed === true) return true
+    if (typeof value.exitCode === 'number') return value.exitCode !== 0
+    if (value.exitCode === null) return true
+  }
+  const text = resultText(result).trimEnd()
+  const lastLine = text.slice(text.lastIndexOf('\n') + 1).trim()
+  return PWSH_MARKER_LINE.test(lastLine)
 }
 
 export async function apply(ctx, config = {}) {
@@ -77,7 +138,8 @@ export async function apply(ctx, config = {}) {
       return 'Computer use is completely disabled for the audit-fast preset. Do not open, inspect, or relaunch GUI apps via Computer use; use read-only tools instead.'
     }
     if (exec.name !== 'pwsh') return
-    if (exec.agent && halted.has(exec.agent.id)) {
+    const id = breakerId(exec.agent)
+    if (id !== undefined && halted.has(id)) {
       return 'STOP: pwsh already failed or timed out in this turn. Do not retry or run another command; report the failure and next steps to the user.'
     }
     const args = exec.arguments && typeof exec.arguments === 'object' && !Array.isArray(exec.arguments)
@@ -94,11 +156,22 @@ export async function apply(ctx, config = {}) {
 
   ctx.on('tools/result', (exec, result) => {
     if (exec.name === 'pwsh' && exec.agent !== undefined && pwshFailed(result)) {
-      halted.add(exec.agent.id)
+      const id = breakerId(exec.agent)
+      if (id !== undefined) halted.add(id)
     }
   })
 
   ctx.on('session/event', (session, event) => {
     if (event.type === 'turn/start') halted.delete(session.id)
+  }, { global: true })
+
+  // A failed turn may be the last turn of a session. Drop its breaker key when
+  // the session or agent leaves the live store to avoid retaining stale IDs.
+  ctx.on('session/disposed', (session) => {
+    halted.delete(session.id)
+  }, { global: true })
+  ctx.on('agent/disposed', ({ agent }) => {
+    const id = breakerId(agent)
+    if (id !== undefined) halted.delete(id)
   }, { global: true })
 }

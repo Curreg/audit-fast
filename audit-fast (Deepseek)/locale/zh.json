@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Audit Fast 预设",
+    "description": "添加仅限 Windows 的 Audit Fast 代理预设：高效的 PTC 批量审计与交叉核验，并阻止 Computer use 与失控的 PowerShell 调用。"
+  }
+}

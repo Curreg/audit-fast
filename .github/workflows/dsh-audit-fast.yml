@@ -1,0 +1,45 @@
+name: DSH Audit Fast
+
+on:
+  pull_request:
+    paths:
+      - 'audit-fast (Deepseek)/**'
+      - '.github/workflows/dsh-audit-fast.yml'
+  push:
+    branches:
+      - main
+    paths:
+      - 'audit-fast (Deepseek)/**'
+      - '.github/workflows/dsh-audit-fast.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test-package:
+    name: Test DSH Audit Fast package
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: 'audit-fast (Deepseek)'
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: Run unit tests
+        run: npm test
+
+      - name: Check npm package contents
+        run: npm pack --dry-run
+
+      - name: Validate SVG as well-formed XML
+        shell: pwsh
+        run: |
+          [xml](Get-Content -Raw -LiteralPath 'icon.svg') | Out-Null
+          Write-Host 'icon.svg is well-formed XML'

@@ -1,9 +1,39 @@
 {
   "name": "@curreg/dsh-audit-fast",
-  "version": "0.1.1",
-  "private": true,
-  "description": "Agent preset audit-fast: PTC batch audit and cross-check for Windows PowerShell, without Computer use.",
+  "version": "0.1.2",
+  "description": "Windows-only DeepSeek Harness agent preset for token-efficient PTC audit and cross-check, with Computer use and runaway PowerShell calls blocked.",
   "type": "module",
+  "license": "Apache-2.0",
+  "author": "Curreg",
+  "homepage": "https://github.com/Curreg/audit-fast/tree/main/audit-fast%20(Deepseek)#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Curreg/audit-fast.git",
+    "directory": "audit-fast (Deepseek)"
+  },
+  "bugs": {
+    "url": "https://github.com/Curreg/audit-fast/issues"
+  },
+  "keywords": [
+    "dsh-plugin",
+    "deepseek-harness",
+    "audit-fast",
+    "agent-preset",
+    "ptc",
+    "windows",
+    "powershell",
+    "read-only-audit"
+  ],
+  "os": [
+    "win32"
+  ],
+  "engines": {
+    "dsh": "^0.4.0-alpha.1"
+  },
+  "scripts": {
+    "test": "node --test",
+    "prepack": "node --test"
+  },
   "exports": {
     ".": "./index.js",
     "./locale/*.json": "./locale/*.json",
@@ -14,12 +44,24 @@
     "index.js",
     "cordis.patch.yml",
     "README.md",
+    "CHANGELOG.md",
+    "LICENSE",
     "locale/*.json",
-    "icon.svg"
+    "icon.svg",
+    "docs"
   ],
   "dsh": {
     "bundle": {
-      "patch": "./cordis.patch.yml"
+      "patch": "./cordis.patch.yml",
+      "platforms": [
+        "win32"
+      ]
+    },
+    "compatibility": {
+      "dsh": "^0.4.0-alpha.1",
+      "profiles": [
+        "desktop"
+      ]
     }
   }
 }

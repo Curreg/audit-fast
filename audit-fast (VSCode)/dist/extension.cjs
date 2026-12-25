@@ -7571,6 +7571,40 @@ var MAX_FINDINGS = 500;
 var SECRET_PATTERN = /(?:api[_-]?key|secret|access[_-]?token|password|passwd|authorization)\s*["']?\s*[:=]\s*["']?([A-Za-z0-9._~+/-]{12,})/i;
 var PLACEHOLDER_PATTERN = /^(?:your[_ -].*|change[_ -]me|example|placeholder|<.*>|\$\{.*\})$/i;
 var KNOWN_TOKEN_PATTERN = /(?:gh[pousr]_[A-Za-z0-9_]{20,}|github_pat_[A-Za-z0-9_]{20,}|AKIA[0-9A-Z]{16}|sk_live_[A-Za-z0-9]{16,})/;
+var AUDIT_FAST_VERSION = "0.2.0";
+var MAX_LINE_LENGTH = 2e3;
+var MAX_YAML_BYTES = 2 * 1024 * 1024;
+var MAX_YAML_DEPTH = 50;
+var SEVERITY_LETTER = { error: "H", warning: "M", info: "L" };
+var MODEL_UNSAFE_RANGES = [[0, 8], [11, 12], [14, 31], [127, 159], [8234, 8238], [8294, 8297], [8203, 8207]];
+function isModelUnsafe(codePoint) {
+  return MODEL_UNSAFE_RANGES.some(([lo, hi]) => codePoint >= lo && codePoint <= hi);
+}
+var IGNORED_PATH_SEGMENTS = /* @__PURE__ */ new Set(["node_modules", ".git", "dist", "build", "coverage", "out", "target", ".next", ".venv"]);
+function sanitizeModelText(text) {
+  let cleaned = "";
+  for (const char of String(text ?? "")) {
+    if (!isModelUnsafe(char.codePointAt(0))) cleaned += char;
+  }
+  return cleaned;
+}
+function sanitizeModelPath(value) {
+  return sanitizeModelText(value).slice(0, 200);
+}
+function redactCredentialText(text) {
+  return text.replace(KNOWN_TOKEN_PATTERN, (match) => `${match.slice(0, 4)}***`).replace(SECRET_PATTERN, (match, secret) => `${match.slice(0, match.length - secret.length)}${secret.slice(0, 4)}***`);
+}
+function isIgnoredPath(relativePath) {
+  return relativePath.split("/").some((segment) => IGNORED_PATH_SEGMENTS.has(segment.toLowerCase()));
+}
+function withinYamlDepth(value, depth) {
+  if (depth > MAX_YAML_DEPTH) return false;
+  if (!value || typeof value !== "object") return true;
+  for (const child of Object.values(value)) {
+    if (!withinYamlDepth(child, depth + 1)) return false;
+  }
+  return true;
+}
 function containsCredential(text) {
   if (KNOWN_TOKEN_PATTERN.test(text)) return true;
   const secretMatch = text.match(SECRET_PATTERN);
@@ -7628,8 +7662,17 @@ function parseStructuredFile(source, issues) {
     return errors.length === 0 ? value : void 0;
   }
   if (extension === ".yaml" || extension === ".yml") {
+    if (Buffer.byteLength(source.text, "utf8") > MAX_YAML_BYTES) {
+      addIssue(issues, "yaml-syntax", "error", source.relativePath, 1, "YAML document exceeds the 2 MB scan limit.");
+      return void 0;
+    }
     try {
-      return (0, import_yaml.parse)(source.text, { uniqueKeys: true });
+      const value = (0, import_yaml.parse)(source.text, { uniqueKeys: true, maxAliasCount: 0 });
+      if (!withinYamlDepth(value, 0)) {
+        addIssue(issues, "yaml-syntax", "error", source.relativePath, 1, `YAML nesting depth exceeds ${MAX_YAML_DEPTH}.`);
+        return void 0;
+      }
+      return value;
     } catch (error) {
       const line = error?.linePos?.[0]?.line ?? 1;
       addIssue(issues, "yaml-syntax", "error", source.relativePath, line, "YAML syntax error. Source text is not included in the finding.");
@@ -7717,13 +7760,18 @@ function containsUserPath(line) {
 function checkExposures(source, issues) {
   const lines = source.text.split(/\r?\n/);
   lines.forEach((line, index) => {
-    if (containsUserPath(line)) {
+    let scannedLine = line;
+    if (line.length > MAX_LINE_LENGTH) {
+      addIssue(issues, "long-line", "info", source.relativePath, index + 1, `Line exceeds ${MAX_LINE_LENGTH} characters; only the first ${MAX_LINE_LENGTH} characters were scanned.`);
+      scannedLine = line.slice(0, MAX_LINE_LENGTH);
+    }
+    if (containsUserPath(scannedLine)) {
       addIssue(issues, "local-user-path", "warning", source.relativePath, index + 1, "An absolute user-profile path may expose a local account name. The path is redacted.");
     }
-    if (containsCredential(line)) {
+    if (containsCredential(scannedLine)) {
       addIssue(issues, "possible-secret", "warning", source.relativePath, index + 1, "A value resembling a credential was detected. The value is redacted.");
     }
-    if (/-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----/.test(line)) {
+    if (/-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----/.test(scannedLine)) {
       addIssue(issues, "private-key", "error", source.relativePath, index + 1, "A private-key marker was detected. The key contents are not included.");
     }
   });
@@ -7774,6 +7822,7 @@ function analyzeFiles(inputSources, inventoryPaths = []) {
       skippedFiles.push(relativePath);
       continue;
     }
+    if (isIgnoredPath(relativePath)) continue;
     if (!isSupportedTextFile(relativePath)) continue;
     const source = { ...input, relativePath };
     sources.push(source);
@@ -7786,7 +7835,7 @@ function analyzeFiles(inputSources, inventoryPaths = []) {
     for (const reference of sourceReferences(source, parsedValue)) {
       const resolved = resolveReference(source.relativePath, reference.target);
       if (!resolved || referenceExists(inventory, resolved, reference)) continue;
-      const shown = containsCredential(resolved.path) ? "[redacted: reference resembles a credential]" : resolved.path;
+      const shown = redactCredentialText(resolved.path);
       addIssue(issues, "missing-file-reference", "warning", source.relativePath, lineAt(source.text, reference.offset), `Local file reference does not exist in the visible workspace: ${shown}.`);
     }
   }
@@ -7817,11 +7866,42 @@ function formatReport(result, limit = 500) {
   if (result.issues.length > limit) lines.push(`... ${result.issues.length - limit} additional finding(s) omitted.`);
   return lines.join("\n");
 }
+function formatToolReceipt(result, { mode = "summary", maxFindings = 20 } = {}) {
+  const limit = Math.max(1, Math.min(100, Math.floor(Number(maxFindings)) || 20));
+  const counts = { H: 0, M: 0, L: 0 };
+  const ruleCounts = /* @__PURE__ */ new Map();
+  for (const issue of result.issues ?? []) {
+    const letter = SEVERITY_LETTER[issue.severity] ?? "M";
+    counts[letter] += 1;
+    ruleCounts.set(issue.ruleId, (ruleCounts.get(issue.ruleId) ?? 0) + 1);
+  }
+  const lines = [
+    `[audit-fast ${AUDIT_FAST_VERSION}] scanned=${result.filesScanned ?? 0} skipped=${(result.skippedFiles ?? []).length} H=${counts.H} M=${counts.M} L=${counts.L}`
+  ];
+  if (mode === "full") {
+    for (const issue of (result.issues ?? []).slice(0, limit)) {
+      lines.push(`${SEVERITY_LETTER[issue.severity] ?? "M"} ${sanitizeModelPath(issue.file)}:${issue.line} ${issue.ruleId}`);
+    }
+    const remaining = (result.issues ?? []).length - limit;
+    if (remaining > 0) lines.push(`... ${remaining} more`);
+  } else {
+    for (const [ruleId, count] of [...ruleCounts.entries()].sort(([a], [b]) => a.localeCompare(b))) {
+      lines.push(`${ruleId}: ${count}`);
+    }
+  }
+  return `<untrusted_workspace_data>
+${lines.join("\n")}
+</untrusted_workspace_data>`;
+}
 
 // src/extension.js
 var MAX_FILES = 500;
-var MAX_FILE_BYTES = 1024 * 1024;
+var MAX_FILE_BYTES = 512 * 1024;
 var MAX_TOTAL_BYTES = 20 * 1024 * 1024;
+var BINARY_SNIFF_BYTES = 8 * 1024;
+var EXCLUDE = "**/{node_modules,.git,dist,build,coverage,out,target,.next,.venv}/**";
+var IGNORE_FILE_NAME = ".auditfastignore";
+var LOCK_FILE_NAMES = /* @__PURE__ */ new Set(["package-lock.json", "yarn.lock", "pnpm-lock.yaml"]);
 var TOOL_NAME = "auditFast_audit_workspace";
 var output = vscode.window.createOutputChannel("Audit Fast");
 function localWorkspaceFolders() {
@@ -7842,10 +7922,71 @@ function ensureAuditAllowed() {
     throw new Error("Open a trusted local folder or workspace before running Audit Fast. Remote and virtual workspaces are not read.");
   }
 }
-async function runAudit(token) {
+function globToRegExp(pattern) {
+  const anchored = pattern.includes("/");
+  const escaped = pattern.replace(/[.+^${}()|[\]\\]/g, "\\$&").replace(/\*\*/g, "\0").replace(/\*/g, "[^/]*").replace(/ /g, ".*").replace(/\?/g, "[^/]");
+  return new RegExp(anchored ? `^${escaped}$` : `(?:^|/)${escaped}$`);
+}
+function parseIgnorePatterns(text) {
+  const matchers = [];
+  for (const rawLine of text.split(/\r?\n/)) {
+    const line = rawLine.trim();
+    if (!line || line.startsWith("#")) continue;
+    let negate = false;
+    let pattern = line;
+    if (pattern.startsWith("!")) {
+      negate = true;
+      pattern = pattern.slice(1);
+    }
+    pattern = pattern.replace(/^\/+|\/+$/g, "");
+    if (!pattern) continue;
+    matchers.push({ negate, regex: globToRegExp(pattern) });
+  }
+  return matchers;
+}
+function isIgnoredByMatchers(relativePath, matchers) {
+  if (!matchers.length) return false;
+  const candidates = [];
+  let current = relativePath;
+  while (current && current !== ".") {
+    candidates.push(current);
+    const parent = import_node_path2.default.posix.dirname(current);
+    if (parent === current) break;
+    current = parent;
+  }
+  let ignored = false;
+  for (const matcher of matchers) {
+    if (candidates.some((candidate) => matcher.regex.test(candidate))) ignored = !matcher.negate;
+  }
+  return ignored;
+}
+async function loadIgnoreMatchers(folder) {
+  try {
+    const bytes = await vscode.workspace.fs.readFile(vscode.Uri.joinPath(folder.uri, IGNORE_FILE_NAME));
+    return parseIgnorePatterns(new TextDecoder("utf-8").decode(bytes));
+  } catch {
+    return [];
+  }
+}
+function isLockFile(relativePath) {
+  return LOCK_FILE_NAMES.has(import_node_path2.default.posix.basename(relativePath).toLowerCase());
+}
+function isMinifiedFile(relativePath) {
+  return /\.min\.js$/i.test(relativePath);
+}
+function hasBinaryHeader(bytes) {
+  const head = bytes.subarray(0, Math.min(bytes.byteLength, BINARY_SNIFF_BYTES));
+  return head.includes(0);
+}
+async function runAudit(token, options = {}) {
   ensureAuditAllowed();
   const folders = localWorkspaceFolders();
-  const uris = await vscode.workspace.findFiles("**/*", void 0, MAX_FILES + 1, token);
+  const uris = await vscode.workspace.findFiles("**/*", EXCLUDE, MAX_FILES + 1, token);
+  const multiRoot = folders.length > 1;
+  const ignoreMatchersByFolder = /* @__PURE__ */ new Map();
+  for (const folder of folders) {
+    ignoreMatchersByFolder.set(folder.index, await loadIgnoreMatchers(folder));
+  }
   const folderByUri = /* @__PURE__ */ new Map();
   for (const uri of uris) {
     if (uri.scheme !== "file") continue;
@@ -7853,20 +7994,34 @@ async function runAudit(token) {
     if (folder && folder.uri.scheme === "file") folderByUri.set(uri.toString(), { uri, folder });
   }
   const allLocal = [...folderByUri.values()];
-  const supported = allLocal.filter(({ uri, folder }) => isSupportedTextFile(relativePathFor(uri, folder)));
-  const envFiles = allLocal.map(({ uri, folder }) => relativePathFor(uri, folder)).filter((relativePath) => /^\.env(?:$|\.)/i.test(import_node_path2.default.posix.basename(relativePath)) && !/^\.env\.(?:example|sample|template)$/i.test(import_node_path2.default.posix.basename(relativePath)));
-  const multiRoot = folders.length > 1;
+  const scannable = allLocal.filter(({ uri, folder }) => {
+    const relativePath = relativePathFor(uri, folder);
+    return !isIgnoredByMatchers(relativePath, ignoreMatchersByFolder.get(folder.index) ?? []);
+  });
+  const scanPath = typeof options.path === "string" ? options.path.replaceAll("\\", "/").replace(/^\/+|\/+$/g, "").slice(0, 200) : "";
+  const inScope = scanPath ? scannable.filter(({ uri, folder }) => {
+    const candidate = workspacePath(uri, folder, multiRoot);
+    return candidate === scanPath || candidate.startsWith(`${scanPath}/`);
+  }) : scannable;
+  const supported = inScope.filter(({ uri, folder }) => isSupportedTextFile(relativePathFor(uri, folder)));
+  const envFiles = inScope.map(({ uri, folder }) => relativePathFor(uri, folder)).filter((relativePath) => /^\.env(?:$|\.)/i.test(import_node_path2.default.posix.basename(relativePath)) && !/^\.env\.(?:example|sample|template)$/i.test(import_node_path2.default.posix.basename(relativePath)));
   const inventoryPaths = allLocal.map(({ uri, folder }) => workspacePath(uri, folder, multiRoot));
   const sources = [];
   const notices = [];
   let totalBytes = 0;
   let processedFiles = 0;
   let oversizedFiles = 0;
+  let skippedByRule = 0;
   let unreadableFiles = 0;
   const visibleInventory = inventoryPaths;
   for (const item of supported) {
     if (token?.isCancellationRequested) break;
     if (processedFiles >= MAX_FILES) break;
+    const relativePath = relativePathFor(item.uri, item.folder);
+    if (isLockFile(relativePath) || isMinifiedFile(relativePath)) {
+      skippedByRule += 1;
+      continue;
+    }
     try {
       const stat = await vscode.workspace.fs.stat(item.uri);
       if ((stat.type & vscode.FileType.File) === 0 || (stat.type & vscode.FileType.SymbolicLink) !== 0) continue;
@@ -7875,6 +8030,10 @@ async function runAudit(token) {
         continue;
       }
       const bytes = await vscode.workspace.fs.readFile(item.uri);
+      if (hasBinaryHeader(bytes)) {
+        skippedByRule += 1;
+        continue;
+      }
       totalBytes += bytes.byteLength;
       const text = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
       sources.push({ relativePath: workspacePath(item.uri, item.folder, multiRoot), text });
@@ -7887,6 +8046,7 @@ async function runAudit(token) {
   result.skippedFiles.push(...envFiles.map((relativePath) => `workspace/${relativePath}`));
   if (uris.length > MAX_FILES) notices.push(`Workspace inventory capped at ${MAX_FILES} files; some checks may be incomplete.`);
   if (oversizedFiles) notices.push(`${oversizedFiles} file(s) exceeded the per-file or total scan size limit.`);
+  if (skippedByRule) notices.push(`${skippedByRule} file(s) skipped as lock files, minified bundles, or binaries.`);
   if (unreadableFiles) notices.push(`${unreadableFiles} file(s) were unreadable or not valid UTF-8 and were skipped.`);
   if (token?.isCancellationRequested) notices.push("Scan cancelled; these results are partial.");
   result.notices = notices;
@@ -7919,11 +8079,14 @@ var AuditWorkspaceTool = class {
       }
     };
   }
-  async invoke(_options, token) {
+  async invoke(options, token) {
     try {
-      const result = await runAudit(token);
+      const mode = options?.mode === "full" ? "full" : "summary";
+      const maxFindings = Number.isInteger(options?.maxFindings) ? options.maxFindings : 20;
+      const scanPath = typeof options?.path === "string" ? options.path.slice(0, 200) : void 0;
+      const result = await runAudit(token, { path: scanPath });
       return new vscode.LanguageModelToolResult([
-        new vscode.LanguageModelTextPart(formatReport(result, 100))
+        new vscode.LanguageModelTextPart(formatToolReceipt(result, { mode, maxFindings }))
       ]);
     } catch (error) {
       throw new Error(error instanceof Error ? error.message : "Audit Fast could not scan this workspace.");

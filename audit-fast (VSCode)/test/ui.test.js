@@ -6,7 +6,8 @@ import path from 'node:path';
 import { toDiagnosticSeverity, buildDiagnostic, countBySeverityLetter } from '../src/ui/diagnostics.js';
 import { AUDIT_RULES, formatRulesMarkdown } from '../src/ui/rules.js';
 import { AGENT_FILE_KINDS, buildAgentFileContent, resolveInsideRoot } from '../src/ui/exportAgents.js';
-import { hashText, readFileCache, recordFileResult, FILE_CACHE_KEY } from '../src/ui/cache.js';
+import { hashText, readFileCache, recordFileResult, recordFileFindings, fileCacheKey, FILE_CACHE_KEY } from '../src/ui/cache.js';
+import { RULES_VERSION, offsetIssueLines } from '../src/audit.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -80,6 +81,25 @@ test('file cache stores hashes and counts, never content', () => {
   cache = recordFileResult(cache, 'src/app.js', hash, 2);
   assert.deepEqual(cache['src/app.js'], { hash, count: 2 });
   assert.equal(JSON.stringify(cache).includes('const x'), false);
+});
+
+test('file findings cache round-trips and keys include RULES_VERSION', () => {
+  const findings = [{ ruleId: 'possible-secret', severity: 'warning', line: 4, path: 'src/app.js' }];
+  const keyV1 = fileCacheKey('src/app.js', 'abc123', RULES_VERSION);
+  const keyOtherRules = fileCacheKey('src/app.js', 'abc123', 'different-rules-version');
+  assert.notEqual(keyV1, keyOtherRules);
+  let cache = {};
+  cache = recordFileFindings(cache, keyV1, findings);
+  const hit = cache[keyV1];
+  assert.deepEqual(hit, findings);
+  assert.equal(JSON.stringify(hit).includes('token'), false);
+  assert.equal(cache[keyOtherRules], undefined);
+});
+
+test('offsetIssueLines shifts selection-relative lines to document lines', () => {
+  const issues = [{ ruleId: 'json-syntax', severity: 'error', file: 'a.js', line: 3, message: 'x' }];
+  offsetIssueLines(issues, 39);
+  assert.equal(issues[0].line, 42);
 });
 
 test('every command ID in package.json is registered in extension.js', () => {

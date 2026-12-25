@@ -14,3 +14,11 @@ export function readFileCache(workspaceState) {
 export function recordFileResult(cache, key, hash, findingCount) {
   return { ...cache, [key]: { hash, count: findingCount } };
 }
+
+export function fileCacheKey(relativePath, hash, rulesVersion) {
+  return `${rulesVersion}|${hash}|${relativePath}`;
+}
+
+export function recordFileFindings(cache, key, findings) {
+  return { ...cache, [key]: findings };
+}

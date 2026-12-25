@@ -1,4 +1,5 @@
 import path from 'node:path';
+import { createHash } from 'node:crypto';
 import { parse as parseJsonc, printParseErrorCode } from 'jsonc-parser';
 import { parse as parseYaml } from 'yaml';
 
@@ -27,6 +28,21 @@ const MAX_YAML_BYTES = 2 * 1024 * 1024;
 const MAX_YAML_DEPTH = 50;
 const SEVERITY_LETTER = { error: 'H', warning: 'M', info: 'L' };
 const MODEL_UNSAFE_RANGES = [[0x00, 0x08], [0x0B, 0x0C], [0x0E, 0x1F], [0x7F, 0x9F], [0x202A, 0x202E], [0x2066, 0x2069], [0x200B, 0x200F]];
+
+const RULE_IDS = [
+  'json-syntax', 'yaml-syntax', 'missing-file-reference', 'locale-keys', 'config-keys',
+  'local-user-path', 'possible-secret', 'private-key', 'debug-log', 'long-line'
+];
+const RULE_PATTERN_SOURCES = [
+  USER_PATH_PATTERN.source, SECRET_PATTERN.source, KNOWN_TOKEN_PATTERN.source,
+  PLACEHOLDER_PATTERN.source, PLACEHOLDER_USER_PATTERN.source,
+  [...SUPPORTED_EXTENSIONS].join(','), [...SUPPORTED_DOTFILES].join(','),
+  [...PATH_FIELDS].join(','), [...PLUGIN_MANIFEST_DIRECTORIES].join(',')
+];
+export const RULES_VERSION = createHash('sha256')
+  .update([...RULE_IDS, ...RULE_PATTERN_SOURCES].join('|'))
+  .digest('hex')
+  .slice(0, 16);
 
 function isModelUnsafe(codePoint) {
   return MODEL_UNSAFE_RANGES.some(([lo, hi]) => codePoint >= lo && codePoint <= hi);
@@ -355,6 +371,11 @@ export function formatReport(result, limit = 500) {
   }
   if (result.issues.length > limit) lines.push(`... ${result.issues.length - limit} additional finding(s) omitted.`);
   return lines.join('\n');
+}
+
+export function offsetIssueLines(issues, delta) {
+  for (const issue of issues ?? []) issue.line = (issue.line ?? 1) + delta;
+  return issues;
 }
 
 export function formatToolReceipt(result, { mode = 'summary', maxFindings = 20 } = {}) {

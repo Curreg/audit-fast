@@ -1,7 +1,7 @@
 {
   "name": "audit-fast",
   "displayName": "Audit Fast",
-  "description": "Run read-only, offline workspace consistency and exposure checks in VS Code and Copilot Chat.",
+  "description": "Run read-only workspace consistency and exposure checks in VS Code and Copilot Chat. Export agent instruction files on request.",
   "version": "0.2.0",
   "publisher": "curreg",
   "type": "module",

@@ -38,8 +38,76 @@
         "command": "auditFast.runWorkspaceAudit",
         "title": "Audit Fast: Run Workspace Audit",
         "category": "Audit Fast"
+      },
+      {
+        "command": "auditFast.auditActiveFile",
+        "title": "Audit Fast: Audit Active File",
+        "category": "Audit Fast"
+      },
+      {
+        "command": "auditFast.auditSelection",
+        "title": "Audit Fast: Audit Selection",
+        "category": "Audit Fast"
+      },
+      {
+        "command": "auditFast.scanExposures",
+        "title": "Audit Fast: Scan Exposures",
+        "category": "Audit Fast"
+      },
+      {
+        "command": "auditFast.checkSyntax",
+        "title": "Audit Fast: Check Syntax",
+        "category": "Audit Fast"
+      },
+      {
+        "command": "auditFast.checkLinksAndKeys",
+        "title": "Audit Fast: Check Links and Keys",
+        "category": "Audit Fast"
+      },
+      {
+        "command": "auditFast.showLastReport",
+        "title": "Audit Fast: Show Last Report",
+        "category": "Audit Fast"
+      },
+      {
+        "command": "auditFast.showRules",
+        "title": "Audit Fast: Show Rules",
+        "category": "Audit Fast"
+      },
+      {
+        "command": "auditFast.exportAgentFiles",
+        "title": "Audit Fast: Export Agent Files",
+        "category": "Audit Fast"
       }
     ],
+    "menus": {
+      "editor/context": [
+        {
+          "command": "auditFast.auditActiveFile",
+          "group": "auditFast@1"
+        },
+        {
+          "command": "auditFast.auditSelection",
+          "group": "auditFast@2",
+          "when": "editorHasSelection"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Audit Fast",
+      "properties": {
+        "auditFast.proMode": {
+          "type": "boolean",
+          "default": false,
+          "description": "Show Audit Fast findings as Diagnostics and a status bar item."
+        },
+        "auditFast.scanOnSave": {
+          "type": "boolean",
+          "default": false,
+          "description": "Audit the active file 1.5 seconds after it is saved."
+        }
+      }
+    },
     "languageModelTools": [
       {
         "name": "auditFast_audit_workspace",

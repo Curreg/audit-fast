@@ -46,6 +46,12 @@ test('resolveInsideRoot rejects escapes and outside absolute paths', () => {
 });
 
 test('resolveInsideRoot accepts absolute paths inside the root', () => {
+  const rootPath = path.resolve('ws', 'root');
+  const inside = path.resolve(rootPath, 'nested', 'file.md');
+  assert.equal(resolveInsideRoot(rootPath, inside), inside);
+});
+
+test('resolveInsideRoot accepts C:\\ paths inside the root on Windows', { skip: process.platform !== 'win32' }, () => {
   const rootPath = path.join('C:', 'ws', 'root');
   const inside = path.join(rootPath, 'nested', 'file.md');
   assert.equal(resolveInsideRoot(rootPath, inside), inside);

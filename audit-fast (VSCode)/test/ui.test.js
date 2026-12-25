@@ -6,7 +6,7 @@ import path from 'node:path';
 import { toDiagnosticSeverity, buildDiagnostic, countBySeverityLetter } from '../src/ui/diagnostics.js';
 import { AUDIT_RULES, formatRulesMarkdown } from '../src/ui/rules.js';
 import { AGENT_FILE_KINDS, buildAgentFileContent, resolveInsideRoot } from '../src/ui/exportAgents.js';
-import { hashText, readFileCache, recordFileResult, recordFileFindings, fileCacheKey, FILE_CACHE_KEY } from '../src/ui/cache.js';
+import { hashText, readFileCache, getCachedFindings, recordFileFindings, MAX_CACHE_ENTRIES, FILE_CACHE_KEY } from '../src/ui/cache.js';
 import { RULES_VERSION, offsetIssueLines } from '../src/audit.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -74,26 +74,50 @@ test('rules markdown lists every rule without secret-looking values', () => {
   assert.doesNotMatch(markdown, /gh[pousr]_[A-Za-z0-9_]{10,}/);
 });
 
-test('file cache stores hashes and counts, never content', () => {
+test('file cache stores hashes and findings, never content', () => {
   const hash = hashText('const x = 1;');
   assert.match(hash, /^[0-9a-f]{64}$/);
   let cache = readFileCache({ get: (key) => (key === FILE_CACHE_KEY ? {} : undefined) });
-  cache = recordFileResult(cache, 'src/app.js', hash, 2);
-  assert.deepEqual(cache['src/app.js'], { hash, count: 2 });
+  cache = recordFileFindings(cache, 'src/app.js', {
+    contentHash: hash,
+    rulesVersion: RULES_VERSION,
+    complete: true,
+    findings: [{ ruleId: 'possible-secret', severity: 'warning', line: 2, path: 'src/app.js', message: 'redacted' }]
+  });
   assert.equal(JSON.stringify(cache).includes('const x'), false);
+  assert.equal(getCachedFindings(cache, 'src/app.js', hash, RULES_VERSION).length, 1);
 });
 
-test('file findings cache round-trips and keys include RULES_VERSION', () => {
-  const findings = [{ ruleId: 'possible-secret', severity: 'warning', line: 4, path: 'src/app.js' }];
-  const keyV1 = fileCacheKey('src/app.js', 'abc123', RULES_VERSION);
-  const keyOtherRules = fileCacheKey('src/app.js', 'abc123', 'different-rules-version');
-  assert.notEqual(keyV1, keyOtherRules);
+test('cache hit returns the same redacted findings, including both links on one line', () => {
+  const findings = [
+    { ruleId: 'missing-file-reference', severity: 'warning', line: 7, path: 'a.md', message: 'missing: docs/one.md -> ~/***' },
+    { ruleId: 'missing-file-reference', severity: 'warning', line: 7, path: 'a.md', message: 'missing: docs/two.md -> ~/***' }
+  ];
   let cache = {};
-  cache = recordFileFindings(cache, keyV1, findings);
-  const hit = cache[keyV1];
+  cache = recordFileFindings(cache, 'a.md', { contentHash: 'h1', rulesVersion: RULES_VERSION, complete: true, findings });
+  const hit = getCachedFindings(cache, 'a.md', 'h1', RULES_VERSION);
   assert.deepEqual(hit, findings);
-  assert.equal(JSON.stringify(hit).includes('token'), false);
-  assert.equal(cache[keyOtherRules], undefined);
+  assert.equal(hit.length, 2);
+  assert.ok(hit.every((finding) => finding.message.includes('***')));
+});
+
+test('incomplete cache entries are never served as hits', () => {
+  let cache = {};
+  cache = recordFileFindings(cache, 'a.js', { contentHash: 'h', rulesVersion: RULES_VERSION, complete: false, findings: [{ ruleId: 'x' }] });
+  assert.equal(getCachedFindings(cache, 'a.js', 'h', RULES_VERSION), undefined);
+  cache = recordFileFindings(cache, 'b.js', { contentHash: 'h', rulesVersion: RULES_VERSION, complete: true, findings: [] });
+  assert.equal(getCachedFindings(cache, 'b.js', 'other-hash', RULES_VERSION), undefined);
+  assert.equal(getCachedFindings(cache, 'b.js', 'h', 'old-rules-version'), undefined);
+});
+
+test('cache evicts the oldest entry beyond the entry cap', () => {
+  let cache = {};
+  for (let index = 0; index < MAX_CACHE_ENTRIES + 1; index += 1) {
+    cache = recordFileFindings(cache, `dir/file-${index}.js`, { contentHash: `h${index}`, rulesVersion: RULES_VERSION, complete: true, findings: [] });
+  }
+  assert.equal(Object.keys(cache).length, MAX_CACHE_ENTRIES);
+  assert.equal(cache['dir/file-0.js'], undefined);
+  assert.ok(cache[`dir/file-${MAX_CACHE_ENTRIES}.js`]);
 });
 
 test('offsetIssueLines shifts selection-relative lines to document lines', () => {

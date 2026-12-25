@@ -5,7 +5,8 @@ import { buildDiagnostic, countBySeverityLetter } from './ui/diagnostics.js';
 import { createAuditStatusBar } from './ui/statusBar.js';
 import { AUDIT_RULES, formatRulesMarkdown } from './ui/rules.js';
 import { AGENT_FILE_KINDS, buildAgentFileContent, resolveInsideRoot } from './ui/exportAgents.js';
-import { hashText, readFileCache, recordFileFindings, fileCacheKey, FILE_CACHE_KEY } from './ui/cache.js';
+import { hashText, readFileCache, getCachedFindings, recordFileFindings, FILE_CACHE_KEY } from './ui/cache.js';
+import { scopeToPatterns } from './ui/scope.js';
 import { writeInsideRoot } from './ui/safeWrite.js';
 import { parseToolInput } from './ui/toolInput.js';
 import { isIgnoredByMatchers, parseIgnorePatterns } from './ui/ignorePatterns.js';
@@ -101,7 +102,33 @@ function applyRuleFilter(result, ruleIds) {
 async function runAudit(token, options = {}) {
   ensureAuditAllowed();
   const folders = localWorkspaceFolders();
-  const uris = await vscode.workspace.findFiles('**/*', EXCLUDE, MAX_FILES + 1, token);
+  const scopeEntries = scopeToPatterns(options.path, folders.map((folder) => folder.name));
+  const scopeRejected = Boolean(options.path) && !scopeEntries.length;
+  const uris = [];
+  const seenUris = new Set();
+  let discoveryCapped = false;
+  if (!scopeRejected) {
+    for (const entry of scopeEntries) {
+      if (token?.isCancellationRequested) break;
+      const remaining = MAX_FILES + 1 - uris.length;
+      if (remaining <= 0) {
+        discoveryCapped = true;
+        break;
+      }
+      const folder = folders[entry.folderIndex];
+      if (!folder) continue;
+      const found = await vscode.workspace.findFiles(new vscode.RelativePattern(folder.uri, entry.glob), EXCLUDE, remaining, token);
+      for (const uri of found) {
+        if (uri.scheme !== 'file' || seenUris.has(uri.toString())) continue;
+        seenUris.add(uri.toString());
+        uris.push(uri);
+      }
+      if (uris.length > MAX_FILES) {
+        discoveryCapped = true;
+        break;
+      }
+    }
+  }
   const multiRoot = folders.length > 1;
   const ignoreMatchersByFolder = new Map();
   let rejectedIgnorePatterns = 0;
@@ -123,15 +150,8 @@ async function runAudit(token, options = {}) {
     const relativePath = relativePathFor(uri, folder);
     return !isIgnoredByMatchers(relativePath, ignoreMatchersByFolder.get(folder.index)?.matchers ?? []);
   });
-  const scanPath = typeof options.path === 'string' ? options.path.replaceAll('\\', '/').replace(/^\/+|\/+$/g, '').slice(0, 200) : '';
-  const inScope = scanPath
-    ? scannable.filter(({ uri, folder }) => {
-        const candidate = workspacePath(uri, folder, multiRoot);
-        return candidate === scanPath || candidate.startsWith(`${scanPath}/`);
-      })
-    : scannable;
-  const supported = inScope.filter(({ uri, folder }) => isSupportedTextFile(relativePathFor(uri, folder)));
-  const envFiles = inScope
+  const supported = scannable.filter(({ uri, folder }) => isSupportedTextFile(relativePathFor(uri, folder)));
+  const envFiles = scannable
     .map(({ uri, folder }) => relativePathFor(uri, folder))
     .filter((relativePath) => /^\.env(?:$|\.)/i.test(path.posix.basename(relativePath)) && !/^\.env\.(?:example|sample|template)$/i.test(path.posix.basename(relativePath)));
   const inventoryPaths = allLocal.map(({ uri, folder }) => workspacePath(uri, folder, multiRoot));
@@ -144,9 +164,13 @@ async function runAudit(token, options = {}) {
   let unreadableFiles = 0;
   const visibleInventory = inventoryPaths;
 
-  for (const item of supported) {
-    if (token?.isCancellationRequested) break;
-    if (processedFiles >= MAX_FILES) break;
+  let exhausted = true;
+  for (let index = 0; index < supported.length; index += 1) {
+    const item = supported[index];
+    if (token?.isCancellationRequested || processedFiles >= MAX_FILES) {
+      exhausted = false;
+      break;
+    }
     const relativePath = relativePathFor(item.uri, item.folder);
     if (isLockFile(relativePath) || isMinifiedFile(relativePath)) {
       skippedByRule += 1;
@@ -175,16 +199,21 @@ async function runAudit(token, options = {}) {
   }
 
   const result = analyzeFiles(sources, visibleInventory);
+  const findingsTruncated = result.truncated;
   applyRuleFilter(result, options.ruleIds);
   result.skippedFiles.push(...envFiles.map((relativePath) => `workspace/${relativePath}`));
-  if (uris.length > MAX_FILES) notices.push(`Workspace inventory capped at ${MAX_FILES} files; some checks may be incomplete.`);
+  const scanPartial = discoveryCapped || !exhausted || Boolean(token?.isCancellationRequested);
+  const scanComplete = !findingsTruncated && !scanPartial && !scopeRejected;
+  if (scopeRejected) notices.push('The requested scan path was rejected; no files were scanned.');
+  if (uris.length > MAX_FILES || discoveryCapped) notices.push(`Workspace inventory capped at ${MAX_FILES} files; some checks may be incomplete.`);
   if (oversizedFiles) notices.push(`${oversizedFiles} file(s) exceeded the per-file or total scan size limit.`);
   if (skippedByRule) notices.push(`${skippedByRule} file(s) skipped as lock files, minified bundles, or binaries.`);
   if (unreadableFiles) notices.push(`${unreadableFiles} file(s) were unreadable or not valid UTF-8 and were skipped.`);
   if (rejectedIgnorePatterns) notices.push(`${rejectedIgnorePatterns} .auditfastignore pattern(s) rejected as unsafe or overlong.`);
   if (token?.isCancellationRequested) notices.push('Scan cancelled; these results are partial.');
+  if (scanPartial || findingsTruncated) notices.push('Scan ended early or hit the finding limit; results are partial and are not cached as complete.');
   result.notices = notices;
-  return { result, sources };
+  return { result, sources, scanComplete };
 }
 
 function uriForWorkspacePath(file) {
@@ -228,7 +257,7 @@ function presentResult(result) {
   vscode.window.showInformationMessage(`Audit Fast: ${result.filesScanned} file(s), ${result.issues.length} finding(s).`);
 }
 
-function updateFileCache(sources, issues) {
+function updateFileCache(sources, issues, complete) {
   try {
     const context = extensionContext;
     if (!context) return;
@@ -236,12 +265,16 @@ function updateFileCache(sources, issues) {
     const findingsByFile = new Map();
     for (const issue of issues ?? []) {
       const list = findingsByFile.get(issue.file) ?? [];
-      list.push({ ruleId: issue.ruleId, severity: issue.severity, line: issue.line, path: issue.file });
+      list.push({ ruleId: issue.ruleId, severity: issue.severity, line: issue.line, path: issue.file, message: issue.message ?? '' });
       findingsByFile.set(issue.file, list);
     }
     for (const source of sources ?? []) {
-      const key = fileCacheKey(source.relativePath, hashText(source.text), RULES_VERSION);
-      cache = recordFileFindings(cache, key, findingsByFile.get(source.relativePath) ?? []);
+      cache = recordFileFindings(cache, source.relativePath, {
+        contentHash: hashText(source.text),
+        rulesVersion: RULES_VERSION,
+        complete: complete === true,
+        findings: findingsByFile.get(source.relativePath) ?? []
+      });
     }
     context.workspaceState.update(FILE_CACHE_KEY, cache);
   } catch {
@@ -251,11 +284,11 @@ function updateFileCache(sources, issues) {
 
 async function runCommand() {
   try {
-    const { result, sources } = await vscode.window.withProgress(
+    const { result, sources, scanComplete } = await vscode.window.withProgress(
       { location: vscode.ProgressLocation.Notification, title: 'Audit Fast: scanning local workspace', cancellable: true },
       async (_progress, token) => runAudit(token)
     );
-    updateFileCache(sources, result.issues);
+    updateFileCache(sources, result.issues, scanComplete);
     presentResult(result);
   } catch (error) {
     vscode.window.showWarningMessage(error instanceof Error ? error.message : 'Audit Fast could not scan this workspace.');
@@ -278,17 +311,17 @@ async function auditDocument({ selection = false, ruleIds } = {}) {
   if (!text.trim()) throw new Error(selection ? 'The selection is empty.' : 'The active file is empty.');
 
   if (!selection && !ruleIds) {
-    const findingsKey = fileCacheKey(cacheKey, hashText(text), RULES_VERSION);
-    const cachedFindings = readFileCache(extensionContext?.workspaceState)[findingsKey];
-    if (Array.isArray(cachedFindings)) {
+    const contentHash = hashText(text);
+    const cachedFindings = getCachedFindings(readFileCache(extensionContext?.workspaceState), cacheKey, contentHash, RULES_VERSION);
+    if (cachedFindings) {
       const issues = cachedFindings.map((finding) => ({
         ruleId: finding.ruleId,
         severity: finding.severity,
-        file: finding.path,
+        file: finding.path ?? cacheKey,
         line: finding.line,
-        message: ''
+        message: finding.message ?? ''
       }));
-      const result = { filesScanned: 1, skippedFiles: [], issues, truncated: false, notices: ['File unchanged since last audit; findings are cached.'] };
+      const result = { filesScanned: 1, skippedFiles: [], issues, truncated: false, notices: ['File unchanged since last audit; cached findings are complete.'] };
       presentResult(result);
       return result;
     }
@@ -298,7 +331,7 @@ async function auditDocument({ selection = false, ruleIds } = {}) {
   const result = analyzeFiles([{ relativePath: cacheKey, text }], inventoryPaths);
   applyRuleFilter(result, ruleIds);
   if (selection) offsetIssueLines(result.issues, editor.selection.start.line);
-  if (!selection && !ruleIds) updateFileCache([{ relativePath: cacheKey, text }], result.issues);
+  if (!selection && !ruleIds) updateFileCache([{ relativePath: cacheKey, text }], result.issues, !result.truncated);
   presentResult(result);
   return result;
 }
@@ -404,8 +437,8 @@ class AuditWorkspaceTool {
   async invoke(options, token) {
     try {
       const { mode, path: scanPath, maxFindings } = parseToolInput(options?.input);
-      const { result, sources } = await runAudit(token, { path: scanPath });
-      updateFileCache(sources, result.issues);
+      const { result, sources, scanComplete } = await runAudit(token, { path: scanPath });
+      updateFileCache(sources, result.issues, scanComplete);
       return new vscode.LanguageModelToolResult([
         new vscode.LanguageModelTextPart(formatToolReceipt(result, { mode, maxFindings }))
       ]);

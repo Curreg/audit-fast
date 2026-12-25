@@ -148,8 +148,8 @@ var require_main = __commonJS({
         return formatter.format(documentText, range, options);
       }
       exports3.format = format;
-      function modify(text, path4, value, options) {
-        return edit.setProperty(text, path4, value, options);
+      function modify(text, path6, value, options) {
+        return edit.setProperty(text, path6, value, options);
       }
       exports3.modify = modify;
       function applyEdits(text, edits) {
@@ -254,17 +254,17 @@ var require_visit = __commonJS({
     visit.BREAK = BREAK;
     visit.SKIP = SKIP;
     visit.REMOVE = REMOVE;
-    function visit_(key, node, visitor, path4) {
-      const ctrl = callVisitor(key, node, visitor, path4);
+    function visit_(key, node, visitor, path6) {
+      const ctrl = callVisitor(key, node, visitor, path6);
       if (identity.isNode(ctrl) || identity.isPair(ctrl)) {
-        replaceNode(key, path4, ctrl);
-        return visit_(key, ctrl, visitor, path4);
+        replaceNode(key, path6, ctrl);
+        return visit_(key, ctrl, visitor, path6);
       }
       if (typeof ctrl !== "symbol") {
         if (identity.isCollection(node)) {
-          path4 = Object.freeze(path4.concat(node));
+          path6 = Object.freeze(path6.concat(node));
           for (let i = 0; i < node.items.length; ++i) {
-            const ci = visit_(i, node.items[i], visitor, path4);
+            const ci = visit_(i, node.items[i], visitor, path6);
             if (typeof ci === "number")
               i = ci - 1;
             else if (ci === BREAK)
@@ -275,13 +275,13 @@ var require_visit = __commonJS({
             }
           }
         } else if (identity.isPair(node)) {
-          path4 = Object.freeze(path4.concat(node));
-          const ck = visit_("key", node.key, visitor, path4);
+          path6 = Object.freeze(path6.concat(node));
+          const ck = visit_("key", node.key, visitor, path6);
           if (ck === BREAK)
             return BREAK;
           else if (ck === REMOVE)
             node.key = null;
-          const cv = visit_("value", node.value, visitor, path4);
+          const cv = visit_("value", node.value, visitor, path6);
           if (cv === BREAK)
             return BREAK;
           else if (cv === REMOVE)
@@ -302,17 +302,17 @@ var require_visit = __commonJS({
     visitAsync.BREAK = BREAK;
     visitAsync.SKIP = SKIP;
     visitAsync.REMOVE = REMOVE;
-    async function visitAsync_(key, node, visitor, path4) {
-      const ctrl = await callVisitor(key, node, visitor, path4);
+    async function visitAsync_(key, node, visitor, path6) {
+      const ctrl = await callVisitor(key, node, visitor, path6);
       if (identity.isNode(ctrl) || identity.isPair(ctrl)) {
-        replaceNode(key, path4, ctrl);
-        return visitAsync_(key, ctrl, visitor, path4);
+        replaceNode(key, path6, ctrl);
+        return visitAsync_(key, ctrl, visitor, path6);
       }
       if (typeof ctrl !== "symbol") {
         if (identity.isCollection(node)) {
-          path4 = Object.freeze(path4.concat(node));
+          path6 = Object.freeze(path6.concat(node));
           for (let i = 0; i < node.items.length; ++i) {
-            const ci = await visitAsync_(i, node.items[i], visitor, path4);
+            const ci = await visitAsync_(i, node.items[i], visitor, path6);
             if (typeof ci === "number")
               i = ci - 1;
             else if (ci === BREAK)
@@ -323,13 +323,13 @@ var require_visit = __commonJS({
             }
           }
         } else if (identity.isPair(node)) {
-          path4 = Object.freeze(path4.concat(node));
-          const ck = await visitAsync_("key", node.key, visitor, path4);
+          path6 = Object.freeze(path6.concat(node));
+          const ck = await visitAsync_("key", node.key, visitor, path6);
           if (ck === BREAK)
             return BREAK;
           else if (ck === REMOVE)
             node.key = null;
-          const cv = await visitAsync_("value", node.value, visitor, path4);
+          const cv = await visitAsync_("value", node.value, visitor, path6);
           if (cv === BREAK)
             return BREAK;
           else if (cv === REMOVE)
@@ -356,23 +356,23 @@ var require_visit = __commonJS({
       }
       return visitor;
     }
-    function callVisitor(key, node, visitor, path4) {
+    function callVisitor(key, node, visitor, path6) {
       if (typeof visitor === "function")
-        return visitor(key, node, path4);
+        return visitor(key, node, path6);
       if (identity.isMap(node))
-        return visitor.Map?.(key, node, path4);
+        return visitor.Map?.(key, node, path6);
       if (identity.isSeq(node))
-        return visitor.Seq?.(key, node, path4);
+        return visitor.Seq?.(key, node, path6);
       if (identity.isPair(node))
-        return visitor.Pair?.(key, node, path4);
+        return visitor.Pair?.(key, node, path6);
       if (identity.isScalar(node))
-        return visitor.Scalar?.(key, node, path4);
+        return visitor.Scalar?.(key, node, path6);
       if (identity.isAlias(node))
-        return visitor.Alias?.(key, node, path4);
+        return visitor.Alias?.(key, node, path6);
       return void 0;
     }
-    function replaceNode(key, path4, node) {
-      const parent = path4[path4.length - 1];
+    function replaceNode(key, path6, node) {
+      const parent = path6[path6.length - 1];
       if (identity.isCollection(parent)) {
         parent.items[key] = node;
       } else if (identity.isPair(parent)) {
@@ -984,10 +984,10 @@ var require_Collection = __commonJS({
     var createNode = require_createNode();
     var identity = require_identity();
     var Node = require_Node();
-    function collectionFromPath(schema, path4, value) {
+    function collectionFromPath(schema, path6, value) {
       let v = value;
-      for (let i = path4.length - 1; i >= 0; --i) {
-        const k = path4[i];
+      for (let i = path6.length - 1; i >= 0; --i) {
+        const k = path6[i];
         if (typeof k === "number" && Number.isInteger(k) && k >= 0) {
           const a = [];
           a[k] = v;
@@ -1006,7 +1006,7 @@ var require_Collection = __commonJS({
         sourceObjects: /* @__PURE__ */ new Map()
       });
     }
-    var isEmptyPath = (path4) => path4 == null || typeof path4 === "object" && !!path4[Symbol.iterator]().next().done;
+    var isEmptyPath = (path6) => path6 == null || typeof path6 === "object" && !!path6[Symbol.iterator]().next().done;
     var Collection = class extends Node.NodeBase {
       constructor(type, schema) {
         super(type);
@@ -1036,11 +1036,11 @@ var require_Collection = __commonJS({
        * be a Pair instance or a `{ key, value }` object, which may not have a key
        * that already exists in the map.
        */
-      addIn(path4, value) {
-        if (isEmptyPath(path4))
+      addIn(path6, value) {
+        if (isEmptyPath(path6))
           this.add(value);
         else {
-          const [key, ...rest] = path4;
+          const [key, ...rest] = path6;
           const node = this.get(key, true);
           if (identity.isCollection(node))
             node.addIn(rest, value);
@@ -1054,8 +1054,8 @@ var require_Collection = __commonJS({
        * Removes a value from the collection.
        * @returns `true` if the item was found and removed.
        */
-      deleteIn(path4) {
-        const [key, ...rest] = path4;
+      deleteIn(path6) {
+        const [key, ...rest] = path6;
         if (rest.length === 0)
           return this.delete(key);
         const node = this.get(key, true);
@@ -1069,8 +1069,8 @@ var require_Collection = __commonJS({
        * scalar values from their surrounding node; to disable set `keepScalar` to
        * `true` (collections are always returned intact).
        */
-      getIn(path4, keepScalar) {
-        const [key, ...rest] = path4;
+      getIn(path6, keepScalar) {
+        const [key, ...rest] = path6;
         const node = this.get(key, true);
         if (rest.length === 0)
           return !keepScalar && identity.isScalar(node) ? node.value : node;
@@ -1088,8 +1088,8 @@ var require_Collection = __commonJS({
       /**
        * Checks if the collection includes a value with the key `key`.
        */
-      hasIn(path4) {
-        const [key, ...rest] = path4;
+      hasIn(path6) {
+        const [key, ...rest] = path6;
         if (rest.length === 0)
           return this.has(key);
         const node = this.get(key, true);
@@ -1099,8 +1099,8 @@ var require_Collection = __commonJS({
        * Sets a value in this collection. For `!!set`, `value` needs to be a
        * boolean to add/remove the item from the set.
        */
-      setIn(path4, value) {
-        const [key, ...rest] = path4;
+      setIn(path6, value) {
+        const [key, ...rest] = path6;
         if (rest.length === 0) {
           this.set(key, value);
         } else {
@@ -3615,9 +3615,9 @@ var require_Document = __commonJS({
           this.contents.add(value);
       }
       /** Adds a value to the document. */
-      addIn(path4, value) {
+      addIn(path6, value) {
         if (assertCollection(this.contents))
-          this.contents.addIn(path4, value);
+          this.contents.addIn(path6, value);
       }
       /**
        * Create a new `Alias` node, ensuring that the target `node` has the required anchor.
@@ -3692,14 +3692,14 @@ var require_Document = __commonJS({
        * Removes a value from the document.
        * @returns `true` if the item was found and removed.
        */
-      deleteIn(path4) {
-        if (Collection.isEmptyPath(path4)) {
+      deleteIn(path6) {
+        if (Collection.isEmptyPath(path6)) {
           if (this.contents == null)
             return false;
           this.contents = null;
           return true;
         }
-        return assertCollection(this.contents) ? this.contents.deleteIn(path4) : false;
+        return assertCollection(this.contents) ? this.contents.deleteIn(path6) : false;
       }
       /**
        * Returns item at `key`, or `undefined` if not found. By default unwraps
@@ -3714,10 +3714,10 @@ var require_Document = __commonJS({
        * scalar values from their surrounding node; to disable set `keepScalar` to
        * `true` (collections are always returned intact).
        */
-      getIn(path4, keepScalar) {
-        if (Collection.isEmptyPath(path4))
+      getIn(path6, keepScalar) {
+        if (Collection.isEmptyPath(path6))
           return !keepScalar && identity.isScalar(this.contents) ? this.contents.value : this.contents;
-        return identity.isCollection(this.contents) ? this.contents.getIn(path4, keepScalar) : void 0;
+        return identity.isCollection(this.contents) ? this.contents.getIn(path6, keepScalar) : void 0;
       }
       /**
        * Checks if the document includes a value with the key `key`.
@@ -3728,10 +3728,10 @@ var require_Document = __commonJS({
       /**
        * Checks if the document includes a value at `path`.
        */
-      hasIn(path4) {
-        if (Collection.isEmptyPath(path4))
+      hasIn(path6) {
+        if (Collection.isEmptyPath(path6))
           return this.contents !== void 0;
-        return identity.isCollection(this.contents) ? this.contents.hasIn(path4) : false;
+        return identity.isCollection(this.contents) ? this.contents.hasIn(path6) : false;
       }
       /**
        * Sets a value in this document. For `!!set`, `value` needs to be a
@@ -3748,13 +3748,13 @@ var require_Document = __commonJS({
        * Sets a value in this document. For `!!set`, `value` needs to be a
        * boolean to add/remove the item from the set.
        */
-      setIn(path4, value) {
-        if (Collection.isEmptyPath(path4)) {
+      setIn(path6, value) {
+        if (Collection.isEmptyPath(path6)) {
           this.contents = value;
         } else if (this.contents == null) {
-          this.contents = Collection.collectionFromPath(this.schema, Array.from(path4), value);
+          this.contents = Collection.collectionFromPath(this.schema, Array.from(path6), value);
         } else if (assertCollection(this.contents)) {
-          this.contents.setIn(path4, value);
+          this.contents.setIn(path6, value);
         }
       }
       /**
@@ -5715,9 +5715,9 @@ var require_cst_visit = __commonJS({
     visit.BREAK = BREAK;
     visit.SKIP = SKIP;
     visit.REMOVE = REMOVE;
-    visit.itemAtPath = (cst, path4) => {
+    visit.itemAtPath = (cst, path6) => {
       let item = cst;
-      for (const [field, index] of path4) {
+      for (const [field, index] of path6) {
         const tok = item?.[field];
         if (tok && "items" in tok) {
           item = tok.items[index];
@@ -5726,23 +5726,23 @@ var require_cst_visit = __commonJS({
       }
       return item;
     };
-    visit.parentCollection = (cst, path4) => {
-      const parent = visit.itemAtPath(cst, path4.slice(0, -1));
-      const field = path4[path4.length - 1][0];
+    visit.parentCollection = (cst, path6) => {
+      const parent = visit.itemAtPath(cst, path6.slice(0, -1));
+      const field = path6[path6.length - 1][0];
       const coll = parent?.[field];
       if (coll && "items" in coll)
         return coll;
       throw new Error("Parent collection not found");
     };
-    function _visit(path4, item, visitor) {
-      let ctrl = visitor(item, path4);
+    function _visit(path6, item, visitor) {
+      let ctrl = visitor(item, path6);
       if (typeof ctrl === "symbol")
         return ctrl;
       for (const field of ["key", "value"]) {
         const token = item[field];
         if (token && "items" in token) {
           for (let i = 0; i < token.items.length; ++i) {
-            const ci = _visit(Object.freeze(path4.concat([[field, i]])), token.items[i], visitor);
+            const ci = _visit(Object.freeze(path6.concat([[field, i]])), token.items[i], visitor);
             if (typeof ci === "number")
               i = ci - 1;
             else if (ci === BREAK)
@@ -5753,10 +5753,10 @@ var require_cst_visit = __commonJS({
             }
           }
           if (typeof ctrl === "function" && field === "key")
-            ctrl = ctrl(item, path4);
+            ctrl = ctrl(item, path6);
         }
       }
-      return typeof ctrl === "function" ? ctrl(item, path4) : ctrl;
+      return typeof ctrl === "function" ? ctrl(item, path6) : ctrl;
     }
     exports2.visit = visit;
   }
@@ -7515,10 +7515,11 @@ __export(extension_exports, {
 });
 module.exports = __toCommonJS(extension_exports);
 var vscode2 = __toESM(require("vscode"), 1);
-var import_node_path3 = __toESM(require("node:path"), 1);
+var import_node_path5 = __toESM(require("node:path"), 1);
 
 // src/audit.js
 var import_node_path = __toESM(require("node:path"), 1);
+var import_node_crypto = require("node:crypto");
 var import_jsonc_parser = __toESM(require_main(), 1);
 var import_yaml = __toESM(require_dist(), 1);
 var SUPPORTED_EXTENSIONS = /* @__PURE__ */ new Set([
@@ -7568,15 +7569,39 @@ var PATH_FIELDS = /* @__PURE__ */ new Set([
   "target"
 ]);
 var MAX_FINDINGS = 500;
-var SECRET_PATTERN = /(?:api[_-]?key|secret|access[_-]?token|password|passwd|authorization)\s*["']?\s*[:=]\s*["']?([A-Za-z0-9._~+/-]{12,})/i;
+var SECRET_PATTERN = /(?:api[_-]?key|secret|access[_-]?token|password|passwd|authorization)\s*["']?\s*[:=]\s*["']?([A-Za-z0-9._~+/-]{12,})/gi;
 var PLACEHOLDER_PATTERN = /^(?:your[_ -].*|change[_ -]me|example|placeholder|<.*>|\$\{.*\})$/i;
-var KNOWN_TOKEN_PATTERN = /(?:gh[pousr]_[A-Za-z0-9_]{20,}|github_pat_[A-Za-z0-9_]{20,}|AKIA[0-9A-Z]{16}|sk_live_[A-Za-z0-9]{16,})/;
+var KNOWN_TOKEN_PATTERN = /(?:gh[pousr]_[A-Za-z0-9_]{20,}|github_pat_[A-Za-z0-9_]{20,}|AKIA[0-9A-Z]{16}|sk_live_[A-Za-z0-9]{16,})/g;
 var AUDIT_FAST_VERSION = "0.2.0";
 var MAX_LINE_LENGTH = 2e3;
 var MAX_YAML_BYTES = 2 * 1024 * 1024;
 var MAX_YAML_DEPTH = 50;
 var SEVERITY_LETTER = { error: "H", warning: "M", info: "L" };
 var MODEL_UNSAFE_RANGES = [[0, 8], [11, 12], [14, 31], [127, 159], [8234, 8238], [8294, 8297], [8203, 8207]];
+var RULE_IDS = [
+  "json-syntax",
+  "yaml-syntax",
+  "missing-file-reference",
+  "locale-keys",
+  "config-keys",
+  "local-user-path",
+  "possible-secret",
+  "private-key",
+  "debug-log",
+  "long-line"
+];
+var RULE_PATTERN_SOURCES = [
+  USER_PATH_PATTERN.source,
+  SECRET_PATTERN.source,
+  KNOWN_TOKEN_PATTERN.source,
+  PLACEHOLDER_PATTERN.source,
+  PLACEHOLDER_USER_PATTERN.source,
+  [...SUPPORTED_EXTENSIONS].join(","),
+  [...SUPPORTED_DOTFILES].join(","),
+  [...PATH_FIELDS].join(","),
+  [...PLUGIN_MANIFEST_DIRECTORIES].join(",")
+];
+var RULES_VERSION = (0, import_node_crypto.createHash)("sha256").update([...RULE_IDS, ...RULE_PATTERN_SOURCES].join("|")).digest("hex").slice(0, 16);
 function isModelUnsafe(codePoint) {
   return MODEL_UNSAFE_RANGES.some(([lo, hi]) => codePoint >= lo && codePoint <= hi);
 }
@@ -7606,8 +7631,10 @@ function withinYamlDepth(value, depth) {
   return true;
 }
 function containsCredential(text) {
+  KNOWN_TOKEN_PATTERN.lastIndex = 0;
   if (KNOWN_TOKEN_PATTERN.test(text)) return true;
-  const secretMatch = text.match(SECRET_PATTERN);
+  SECRET_PATTERN.lastIndex = 0;
+  const secretMatch = SECRET_PATTERN.exec(text);
   return Boolean(secretMatch && !PLACEHOLDER_PATTERN.test(secretMatch[1]));
 }
 function normalizeRelativePath(value) {
@@ -7866,6 +7893,10 @@ function formatReport(result, limit = 500) {
   if (result.issues.length > limit) lines.push(`... ${result.issues.length - limit} additional finding(s) omitted.`);
   return lines.join("\n");
 }
+function offsetIssueLines(issues, delta) {
+  for (const issue of issues ?? []) issue.line = (issue.line ?? 1) + delta;
+  return issues;
+}
 function formatToolReceipt(result, { mode = "summary", maxFindings = 20 } = {}) {
   const limit = Math.max(1, Math.min(100, Math.floor(Number(maxFindings)) || 20));
   const counts = { H: 0, M: 0, L: 0 };
@@ -7956,8 +7987,8 @@ var AUDIT_RULES = [
   { id: "json-syntax", severity: "error", description: "JSON/JSONC syntax errors reported by jsonc-parser." },
   { id: "yaml-syntax", severity: "error", description: "YAML syntax errors, duplicate keys, alias expansion, and size or depth limit violations." },
   { id: "missing-file-reference", severity: "warning", description: "Local file references in Markdown and structured files that do not resolve inside the visible workspace." },
-  { id: "locale-keys", severity: "warning", description: "Keys present in some sibling locale files but missing from others." },
-  { id: "config-keys", severity: "warning", description: "Keys present in some sibling configuration files but missing from others." },
+  { id: "locale-keys", severity: "warning", description: "Keys present in some sibling locale files but missing from others. Requires at least two parsed files in the same folder, so single-file audits cannot detect sibling drift." },
+  { id: "config-keys", severity: "warning", description: "Keys present in some sibling configuration files but missing from others. Requires at least two parsed files in the same folder, so single-file audits cannot detect sibling drift." },
   { id: "local-user-path", severity: "warning", description: "Absolute user-profile paths that may expose a local account name. Values are redacted." },
   { id: "possible-secret", severity: "warning", description: "Values resembling credentials or known token formats. Values are redacted." },
   { id: "private-key", severity: "error", description: "Private-key markers such as BEGIN PRIVATE KEY blocks. Key contents are never included." },
@@ -8056,17 +8087,130 @@ function buildAgentFileContent(kindId) {
 }
 
 // src/ui/cache.js
-var import_node_crypto = require("node:crypto");
+var import_node_crypto2 = require("node:crypto");
 var FILE_CACHE_KEY = "auditFast.fileCache";
 function hashText(text) {
-  return (0, import_node_crypto.createHash)("sha256").update(text, "utf8").digest("hex");
+  return (0, import_node_crypto2.createHash)("sha256").update(text, "utf8").digest("hex");
 }
 function readFileCache(workspaceState) {
   const cache = workspaceState.get(FILE_CACHE_KEY);
   return cache && typeof cache === "object" ? cache : {};
 }
-function recordFileResult(cache, key, hash, findingCount) {
-  return { ...cache, [key]: { hash, count: findingCount } };
+function fileCacheKey(relativePath, hash, rulesVersion) {
+  return `${rulesVersion}|${hash}|${relativePath}`;
+}
+function recordFileFindings(cache, key, findings) {
+  return { ...cache, [key]: findings };
+}
+
+// src/ui/safeWrite.js
+var import_promises = require("node:fs/promises");
+var import_node_path3 = __toESM(require("node:path"), 1);
+async function writeInsideRoot(rootPath, relPath, content, { overwrite = false } = {}) {
+  const root = import_node_path3.default.resolve(rootPath);
+  const resolved = resolveInsideRoot(root, relPath);
+  if (!resolved) return { ok: false, reason: "path-outside-root" };
+  const relative = import_node_path3.default.relative(root, resolved);
+  const segments = relative.split(import_node_path3.default.sep);
+  let current = root;
+  for (let index = 0; index < segments.length - 1; index += 1) {
+    current = import_node_path3.default.join(current, segments[index]);
+    try {
+      const stat = await (0, import_promises.lstat)(current);
+      if (stat.isSymbolicLink()) return { ok: false, reason: "symlink-component" };
+    } catch (error) {
+      if (error?.code === "ENOENT") break;
+      return { ok: false, reason: "stat-failed" };
+    }
+  }
+  try {
+    const rootReal = await (0, import_promises.realpath)(root);
+    const parentReal = await (0, import_promises.realpath)(import_node_path3.default.dirname(resolved));
+    if (parentReal !== rootReal && !parentReal.startsWith(rootReal + import_node_path3.default.sep)) {
+      return { ok: false, reason: "realpath-escape" };
+    }
+  } catch {
+    return { ok: false, reason: "realpath-failed" };
+  }
+  let targetExists = false;
+  try {
+    const stat = await (0, import_promises.lstat)(resolved);
+    if (stat.isSymbolicLink() || !stat.isFile()) return { ok: false, reason: "target-not-regular-file" };
+    targetExists = true;
+  } catch (error) {
+    if (error?.code !== "ENOENT") return { ok: false, reason: "stat-failed" };
+  }
+  if (targetExists && !overwrite) return { ok: false, reason: "exists" };
+  try {
+    await (0, import_promises.writeFile)(resolved, content, { flag: overwrite ? "w" : "wx" });
+  } catch (error) {
+    if (error?.code === "EEXIST") return { ok: false, reason: "exists" };
+    return { ok: false, reason: "write-failed" };
+  }
+  return { ok: true, path: resolved };
+}
+
+// src/ui/toolInput.js
+function parseToolInput(input) {
+  const source = input && typeof input === "object" ? input : {};
+  const mode = source.mode === "full" ? "full" : "summary";
+  const path6 = typeof source.path === "string" && source.path.trim() ? source.path.slice(0, 200) : void 0;
+  const numeric = Number(source.maxFindings);
+  const maxFindings = Number.isFinite(numeric) ? Math.min(100, Math.max(1, Math.floor(numeric))) : 20;
+  return { mode, path: path6, maxFindings };
+}
+
+// src/ui/ignorePatterns.js
+var import_node_path4 = __toESM(require("node:path"), 1);
+var MAX_IGNORE_PATTERN_LENGTH = 200;
+var MAX_WILDCARDS_PER_SEGMENT = 2;
+var GLOB_SENTINEL = String.fromCharCode(1);
+function globToRegExp(pattern) {
+  const anchored = pattern.includes("/");
+  const escaped = pattern.replace(/[.+^${}()|[\]\\]/g, "\\$&").replace(/\*\*/g, GLOB_SENTINEL).replace(/\*/g, "[^/]*").replaceAll(GLOB_SENTINEL, ".*").replace(/\?/g, "[^/]");
+  return new RegExp(anchored ? `^${escaped}$` : `(?:^|/)${escaped}$`);
+}
+function isSafePattern(pattern) {
+  if (pattern.length > MAX_IGNORE_PATTERN_LENGTH) return false;
+  return pattern.split("/").every((segment) => (segment.match(/\*/g) ?? []).length <= MAX_WILDCARDS_PER_SEGMENT);
+}
+function parseIgnorePatterns(text) {
+  const matchers = [];
+  let rejectedCount = 0;
+  for (const rawLine of text.split(/\r?\n/)) {
+    const line = rawLine.trim();
+    if (!line || line.startsWith("#")) continue;
+    let negate = false;
+    let pattern = line;
+    if (pattern.startsWith("!")) {
+      negate = true;
+      pattern = pattern.slice(1);
+    }
+    pattern = pattern.replace(/^\/+|\/+$/g, "");
+    if (!pattern) continue;
+    if (!isSafePattern(pattern)) {
+      rejectedCount += 1;
+      continue;
+    }
+    matchers.push({ negate, regex: globToRegExp(pattern) });
+  }
+  return { matchers, rejectedCount };
+}
+function isIgnoredByMatchers(relativePath, matchers) {
+  if (!matchers?.length) return false;
+  const candidates = [];
+  let current = relativePath;
+  while (current && current !== ".") {
+    candidates.push(current);
+    const parent = import_node_path4.default.posix.dirname(current);
+    if (parent === current) break;
+    current = parent;
+  }
+  let ignored = false;
+  for (const matcher of matchers) {
+    if (candidates.some((candidate) => matcher.regex.test(candidate))) ignored = !matcher.negate;
+  }
+  return ignored;
 }
 
 // src/extension.js
@@ -8086,11 +8230,12 @@ var diagnostics;
 var statusBar;
 var lastReportText = "";
 var saveDebounce;
+var extensionContext;
 function localWorkspaceFolders() {
   return (vscode2.workspace.workspaceFolders ?? []).filter((folder) => folder.uri.scheme === "file");
 }
 function relativePathFor(uri, folder) {
-  return import_node_path3.default.relative(folder.uri.fsPath, uri.fsPath).split(import_node_path3.default.sep).join("/");
+  return import_node_path5.default.relative(folder.uri.fsPath, uri.fsPath).split(import_node_path5.default.sep).join("/");
 }
 function workspacePath(uri, folder, multiRoot) {
   const relativePath = relativePathFor(uri, folder);
@@ -8107,54 +8252,16 @@ function ensureAuditAllowed() {
     throw new Error("Open a trusted local folder or workspace before running Audit Fast. Remote and virtual workspaces are not read.");
   }
 }
-function globToRegExp(pattern) {
-  const anchored = pattern.includes("/");
-  const escaped = pattern.replace(/[.+^${}()|[\]\\]/g, "\\$&").replace(/\*\*/g, "\0").replace(/\*/g, "[^/]*").replaceAll("\0", ".*").replace(/\?/g, "[^/]");
-  return new RegExp(anchored ? `^${escaped}$` : `(?:^|/)${escaped}$`);
-}
-function parseIgnorePatterns(text) {
-  const matchers = [];
-  for (const rawLine of text.split(/\r?\n/)) {
-    const line = rawLine.trim();
-    if (!line || line.startsWith("#")) continue;
-    let negate = false;
-    let pattern = line;
-    if (pattern.startsWith("!")) {
-      negate = true;
-      pattern = pattern.slice(1);
-    }
-    pattern = pattern.replace(/^\/+|\/+$/g, "");
-    if (!pattern) continue;
-    matchers.push({ negate, regex: globToRegExp(pattern) });
-  }
-  return matchers;
-}
-function isIgnoredByMatchers(relativePath, matchers) {
-  if (!matchers.length) return false;
-  const candidates = [];
-  let current = relativePath;
-  while (current && current !== ".") {
-    candidates.push(current);
-    const parent = import_node_path3.default.posix.dirname(current);
-    if (parent === current) break;
-    current = parent;
-  }
-  let ignored = false;
-  for (const matcher of matchers) {
-    if (candidates.some((candidate) => matcher.regex.test(candidate))) ignored = !matcher.negate;
-  }
-  return ignored;
-}
 async function loadIgnoreMatchers(folder) {
   try {
     const bytes = await vscode2.workspace.fs.readFile(vscode2.Uri.joinPath(folder.uri, IGNORE_FILE_NAME));
     return parseIgnorePatterns(new TextDecoder("utf-8").decode(bytes));
   } catch {
-    return [];
+    return { matchers: [], rejectedCount: 0 };
   }
 }
 function isLockFile(relativePath) {
-  return LOCK_FILE_NAMES.has(import_node_path3.default.posix.basename(relativePath).toLowerCase());
+  return LOCK_FILE_NAMES.has(import_node_path5.default.posix.basename(relativePath).toLowerCase());
 }
 function isMinifiedFile(relativePath) {
   return /\.min\.js$/i.test(relativePath);
@@ -8188,8 +8295,11 @@ async function runAudit(token, options = {}) {
   const uris = await vscode2.workspace.findFiles("**/*", EXCLUDE, MAX_FILES + 1, token);
   const multiRoot = folders.length > 1;
   const ignoreMatchersByFolder = /* @__PURE__ */ new Map();
+  let rejectedIgnorePatterns = 0;
   for (const folder of folders) {
-    ignoreMatchersByFolder.set(folder.index, await loadIgnoreMatchers(folder));
+    const parsed = await loadIgnoreMatchers(folder);
+    ignoreMatchersByFolder.set(folder.index, parsed);
+    rejectedIgnorePatterns += parsed.rejectedCount;
   }
   const folderByUri = /* @__PURE__ */ new Map();
   for (const uri of uris) {
@@ -8200,7 +8310,7 @@ async function runAudit(token, options = {}) {
   const allLocal = [...folderByUri.values()];
   const scannable = allLocal.filter(({ uri, folder }) => {
     const relativePath = relativePathFor(uri, folder);
-    return !isIgnoredByMatchers(relativePath, ignoreMatchersByFolder.get(folder.index) ?? []);
+    return !isIgnoredByMatchers(relativePath, ignoreMatchersByFolder.get(folder.index)?.matchers ?? []);
   });
   const scanPath = typeof options.path === "string" ? options.path.replaceAll("\\", "/").replace(/^\/+|\/+$/g, "").slice(0, 200) : "";
   const inScope = scanPath ? scannable.filter(({ uri, folder }) => {
@@ -8208,7 +8318,7 @@ async function runAudit(token, options = {}) {
     return candidate === scanPath || candidate.startsWith(`${scanPath}/`);
   }) : scannable;
   const supported = inScope.filter(({ uri, folder }) => isSupportedTextFile(relativePathFor(uri, folder)));
-  const envFiles = inScope.map(({ uri, folder }) => relativePathFor(uri, folder)).filter((relativePath) => /^\.env(?:$|\.)/i.test(import_node_path3.default.posix.basename(relativePath)) && !/^\.env\.(?:example|sample|template)$/i.test(import_node_path3.default.posix.basename(relativePath)));
+  const envFiles = inScope.map(({ uri, folder }) => relativePathFor(uri, folder)).filter((relativePath) => /^\.env(?:$|\.)/i.test(import_node_path5.default.posix.basename(relativePath)) && !/^\.env\.(?:example|sample|template)$/i.test(import_node_path5.default.posix.basename(relativePath)));
   const inventoryPaths = allLocal.map(({ uri, folder }) => workspacePath(uri, folder, multiRoot));
   const sources = [];
   const notices = [];
@@ -8253,6 +8363,7 @@ async function runAudit(token, options = {}) {
   if (oversizedFiles) notices.push(`${oversizedFiles} file(s) exceeded the per-file or total scan size limit.`);
   if (skippedByRule) notices.push(`${skippedByRule} file(s) skipped as lock files, minified bundles, or binaries.`);
   if (unreadableFiles) notices.push(`${unreadableFiles} file(s) were unreadable or not valid UTF-8 and were skipped.`);
+  if (rejectedIgnorePatterns) notices.push(`${rejectedIgnorePatterns} .auditfastignore pattern(s) rejected as unsafe or overlong.`);
   if (token?.isCancellationRequested) notices.push("Scan cancelled; these results are partial.");
   result.notices = notices;
   return { result, sources };
@@ -8300,10 +8411,15 @@ function updateFileCache(sources, issues) {
     const context = extensionContext;
     if (!context) return;
     let cache = readFileCache(context.workspaceState);
-    const countByFile = /* @__PURE__ */ new Map();
-    for (const issue of issues ?? []) countByFile.set(issue.file, (countByFile.get(issue.file) ?? 0) + 1);
+    const findingsByFile = /* @__PURE__ */ new Map();
+    for (const issue of issues ?? []) {
+      const list = findingsByFile.get(issue.file) ?? [];
+      list.push({ ruleId: issue.ruleId, severity: issue.severity, line: issue.line, path: issue.file });
+      findingsByFile.set(issue.file, list);
+    }
     for (const source of sources ?? []) {
-      cache = recordFileResult(cache, source.relativePath, hashText(source.text), countByFile.get(source.relativePath) ?? 0);
+      const key = fileCacheKey(source.relativePath, hashText(source.text), RULES_VERSION);
+      cache = recordFileFindings(cache, key, findingsByFile.get(source.relativePath) ?? []);
     }
     context.workspaceState.update(FILE_CACHE_KEY, cache);
   } catch {
@@ -8330,25 +8446,32 @@ async function auditDocument({ selection = false, ruleIds } = {}) {
   const folder = vscode2.workspace.getWorkspaceFolder(document.uri);
   if (!folder || folder.uri.scheme !== "file") throw new Error("The active document is outside the workspace.");
   const relativePath = relativePathFor(document.uri, folder);
-  if (!isSupportedTextFile(relativePath)) throw new Error(`Audit Fast does not support ${import_node_path3.default.posix.basename(relativePath)}.`);
+  if (!isSupportedTextFile(relativePath)) throw new Error(`Audit Fast does not support ${import_node_path5.default.posix.basename(relativePath)}.`);
   const multiRoot = localWorkspaceFolders().length > 1;
   const cacheKey = workspacePath(document.uri, folder, multiRoot);
   const text = selection ? document.getText(editor.selection) : document.getText();
   if (!text.trim()) throw new Error(selection ? "The selection is empty." : "The active file is empty.");
-  if (!selection) {
-    const hash = hashText(text);
-    const cached = readFileCache(extensionContext?.workspaceState)[cacheKey];
-    if (cached && cached.hash === hash) {
-      const uri = uriForWorkspacePath(cacheKey);
-      if (uri) diagnostics?.delete(uri);
-      vscode2.window.showInformationMessage(`Audit Fast: ${cacheKey} unchanged since last audit (${cached.count} finding(s)).`);
-      return null;
+  if (!selection && !ruleIds) {
+    const findingsKey = fileCacheKey(cacheKey, hashText(text), RULES_VERSION);
+    const cachedFindings = readFileCache(extensionContext?.workspaceState)[findingsKey];
+    if (Array.isArray(cachedFindings)) {
+      const issues = cachedFindings.map((finding) => ({
+        ruleId: finding.ruleId,
+        severity: finding.severity,
+        file: finding.path,
+        line: finding.line,
+        message: ""
+      }));
+      const result2 = { filesScanned: 1, skippedFiles: [], issues, truncated: false, notices: ["File unchanged since last audit; findings are cached."] };
+      presentResult(result2);
+      return result2;
     }
   }
   const inventoryPaths = await workspaceInventoryPaths(void 0);
   const result = analyzeFiles([{ relativePath: cacheKey, text }], inventoryPaths);
   applyRuleFilter(result, ruleIds);
-  updateFileCache([{ relativePath: cacheKey, text }], result.issues);
+  if (selection) offsetIssueLines(result.issues, editor.selection.start.line);
+  if (!selection && !ruleIds) updateFileCache([{ relativePath: cacheKey, text }], result.issues);
   presentResult(result);
   return result;
 }
@@ -8377,13 +8500,12 @@ async function exportRulesMarkdown() {
     saveLabel: "Export Rules"
   });
   if (!target) return;
-  const resolved = resolveInsideRoot(folder.uri.fsPath, target.fsPath);
-  if (!resolved) {
-    vscode2.window.showWarningMessage("Audit Fast: the selected path is outside the workspace root. Export cancelled.");
+  const write = await writeInsideRoot(folder.uri.fsPath, target.fsPath, new TextEncoder().encode(formatRulesMarkdown()), { overwrite: true });
+  if (!write.ok) {
+    vscode2.window.showWarningMessage(`Audit Fast: export refused (${write.reason}).`);
     return;
   }
-  await vscode2.workspace.fs.writeFile(vscode2.Uri.file(resolved), new TextEncoder().encode(formatRulesMarkdown()));
-  vscode2.window.showInformationMessage(`Audit Fast: rules exported to ${resolved}.`);
+  vscode2.window.showInformationMessage(`Audit Fast: rules exported to ${write.path}.`);
 }
 async function showRules() {
   const items = [
@@ -8409,8 +8531,10 @@ async function exportAgentFiles() {
     return;
   }
   const targetUri = vscode2.Uri.file(resolved);
+  let targetExists = false;
   try {
     await vscode2.workspace.fs.stat(targetUri);
+    targetExists = true;
     const overwrite = await vscode2.window.showWarningMessage(
       `${pick.label} already exists. Overwrite it?`,
       { modal: true },
@@ -8425,7 +8549,11 @@ async function exportAgentFiles() {
     "Write File"
   );
   if (confirmed !== "Write File") return;
-  await vscode2.workspace.fs.writeFile(targetUri, new TextEncoder().encode(buildAgentFileContent(pick.id)));
+  const write = await writeInsideRoot(folder.uri.fsPath, pick.fileName, new TextEncoder().encode(buildAgentFileContent(pick.id)), { overwrite: targetExists });
+  if (!write.ok) {
+    vscode2.window.showWarningMessage(`Audit Fast: export refused (${write.reason}).`);
+    return;
+  }
   vscode2.window.showInformationMessage(`Audit Fast: wrote ${pick.label}.`);
 }
 var AuditWorkspaceTool = class {
@@ -8440,9 +8568,7 @@ var AuditWorkspaceTool = class {
   }
   async invoke(options, token) {
     try {
-      const mode = options?.mode === "full" ? "full" : "summary";
-      const maxFindings = Number.isInteger(options?.maxFindings) ? options.maxFindings : 20;
-      const scanPath = typeof options?.path === "string" ? options.path.slice(0, 200) : void 0;
+      const { mode, path: scanPath, maxFindings } = parseToolInput(options?.input);
       const { result, sources } = await runAudit(token, { path: scanPath });
       updateFileCache(sources, result.issues);
       return new vscode2.LanguageModelToolResult([
@@ -8453,24 +8579,13 @@ var AuditWorkspaceTool = class {
     }
   }
 };
-var extensionContext;
 function activate(context) {
   extensionContext = context;
   diagnostics = vscode2.languages.createDiagnosticCollection("audit-fast");
   statusBar = createAuditStatusBar();
   context.subscriptions.push(output, diagnostics, { dispose: () => statusBar.dispose() });
   if (isProMode()) statusBar.setVisible(true);
-  context.subscriptions.push(vscode2.workspace.onDidChangeConfiguration((event) => {
-    if (!event.affectsConfiguration("auditFast.proMode")) return;
-    if (isProMode()) {
-      statusBar.setVisible(true);
-    } else {
-      diagnostics.clear();
-      statusBar.setVisible(false);
-    }
-  }));
-  context.subscriptions.push(vscode2.workspace.onDidSaveTextDocument((document) => {
-    if (!vscode2.workspace.getConfiguration("auditFast").get("scanOnSave")) return;
+  const onSave = (document) => {
     if (!vscode2.window.activeTextEditor || document !== vscode2.window.activeTextEditor.document) return;
     clearTimeout(saveDebounce);
     saveDebounce = setTimeout(() => {
@@ -8478,6 +8593,23 @@ function activate(context) {
         vscode2.window.showWarningMessage(error instanceof Error ? error.message : "Audit Fast could not audit this file.");
       });
     }, 1500);
+  };
+  let saveListener;
+  const refreshSaveListener = () => {
+    saveListener?.dispose();
+    saveListener = vscode2.workspace.getConfiguration("auditFast").get("scanOnSave") ? vscode2.workspace.onDidSaveTextDocument(onSave) : void 0;
+  };
+  refreshSaveListener();
+  context.subscriptions.push({ dispose: () => saveListener?.dispose() });
+  context.subscriptions.push(vscode2.workspace.onDidChangeConfiguration((event) => {
+    if (event.affectsConfiguration("auditFast.scanOnSave")) refreshSaveListener();
+    if (!event.affectsConfiguration("auditFast.proMode")) return;
+    if (isProMode()) {
+      statusBar.setVisible(true);
+    } else {
+      diagnostics.clear();
+      statusBar.setVisible(false);
+    }
   }));
   context.subscriptions.push(vscode2.commands.registerCommand("auditFast.runWorkspaceAudit", runCommand));
   context.subscriptions.push(vscode2.commands.registerCommand("auditFast.auditActiveFile", () => runDocumentCommand({})));

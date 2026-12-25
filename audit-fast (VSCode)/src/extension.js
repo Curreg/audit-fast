@@ -6,7 +6,7 @@ import { createAuditStatusBar } from './ui/statusBar.js';
 import { AUDIT_RULES, formatRulesMarkdown } from './ui/rules.js';
 import { AGENT_FILE_KINDS, buildAgentFileContent, resolveInsideRoot } from './ui/exportAgents.js';
 import { hashText, readFileCache, getCachedFindings, recordFileFindings, FILE_CACHE_KEY } from './ui/cache.js';
-import { scopeToPatterns } from './ui/scope.js';
+import { scopeNotice } from './ui/notices.js';
 import { writeInsideRoot } from './ui/safeWrite.js';
 import { parseToolInput } from './ui/toolInput.js';
 import { isIgnoredByMatchers, parseIgnorePatterns } from './ui/ignorePatterns.js';
@@ -102,33 +102,8 @@ function applyRuleFilter(result, ruleIds) {
 async function runAudit(token, options = {}) {
   ensureAuditAllowed();
   const folders = localWorkspaceFolders();
-  const scopeEntries = scopeToPatterns(options.path, folders.map((folder) => folder.name));
-  const scopeRejected = Boolean(options.path) && !scopeEntries.length;
-  const uris = [];
-  const seenUris = new Set();
-  let discoveryCapped = false;
-  if (!scopeRejected) {
-    for (const entry of scopeEntries) {
-      if (token?.isCancellationRequested) break;
-      const remaining = MAX_FILES + 1 - uris.length;
-      if (remaining <= 0) {
-        discoveryCapped = true;
-        break;
-      }
-      const folder = folders[entry.folderIndex];
-      if (!folder) continue;
-      const found = await vscode.workspace.findFiles(new vscode.RelativePattern(folder.uri, entry.glob), EXCLUDE, remaining, token);
-      for (const uri of found) {
-        if (uri.scheme !== 'file' || seenUris.has(uri.toString())) continue;
-        seenUris.add(uri.toString());
-        uris.push(uri);
-      }
-      if (uris.length > MAX_FILES) {
-        discoveryCapped = true;
-        break;
-      }
-    }
-  }
+  const uris = await vscode.workspace.findFiles('**/*', EXCLUDE, MAX_FILES + 1, token);
+  const discoveryCapped = uris.length > MAX_FILES;
   const multiRoot = folders.length > 1;
   const ignoreMatchersByFolder = new Map();
   let rejectedIgnorePatterns = 0;
@@ -203,9 +178,10 @@ async function runAudit(token, options = {}) {
   applyRuleFilter(result, options.ruleIds);
   result.skippedFiles.push(...envFiles.map((relativePath) => `workspace/${relativePath}`));
   const scanPartial = discoveryCapped || !exhausted || Boolean(token?.isCancellationRequested);
-  const scanComplete = !findingsTruncated && !scanPartial && !scopeRejected;
-  if (scopeRejected) notices.push('The requested scan path was rejected; no files were scanned.');
-  if (uris.length > MAX_FILES || discoveryCapped) notices.push(`Workspace inventory capped at ${MAX_FILES} files; some checks may be incomplete.`);
+  const scanComplete = !findingsTruncated && !scanPartial;
+  const pathNotice = scopeNotice(options.path);
+  if (pathNotice) notices.push(pathNotice);
+  if (discoveryCapped) notices.push(`Workspace inventory capped at ${MAX_FILES} files; some checks may be incomplete.`);
   if (oversizedFiles) notices.push(`${oversizedFiles} file(s) exceeded the per-file or total scan size limit.`);
   if (skippedByRule) notices.push(`${skippedByRule} file(s) skipped as lock files, minified bundles, or binaries.`);
   if (unreadableFiles) notices.push(`${unreadableFiles} file(s) were unreadable or not valid UTF-8 and were skipped.`);

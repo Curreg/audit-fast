@@ -7,7 +7,7 @@ Audit Fast runs local workspace consistency and exposure checks from VS Code and
 - Visual Studio Marketplace: publisher `Curreg`.
 - Open VSX Registry.
 - Local `.vsix`: `npx @vscode/vsce package` in this folder, then **Extensions: Install from VSIX**.
-- Development: `npm install`, then press **F5**.
+- Development: `npm install`, then press **F5**. After `npm install`, run `npm run bundle` before pressing F5. The launch uses `dist/extension.cjs`.
 
 ## Commands
 
@@ -44,6 +44,10 @@ Audit Fast reads eligible text files inside the trusted local workspace and make
 - **Writes:** only via **Export Agent Files** (writes `AGENTS.md`, `SKILL.md`, or `.github/copilot-instructions.md` inside the workspace root after confirmation, never overwriting without a second confirmation) and **Show Rules → Export rules to Markdown** (save dialog restricted to the workspace root). Both refuse symlinked path components and symlinked targets. Audits themselves never modify files.
 
 Audit findings are heuristic and require review; they are not a substitute for a dedicated security scanner.
+
+## Limits
+
+Path scoping is not in 0.2.0. Scans cover the whole workspace. Multi-root scoping is planned for 0.2.1.
 
 ## Before / after
 

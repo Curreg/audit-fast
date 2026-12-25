@@ -41,4 +41,4 @@ The Marketplace publisher is `Curreg`. The GitHub repository is configured as `h
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+Apache-2.0. See [LICENSE](LICENSE) and [NOTICE](NOTICE). Versions 0.1.0 and earlier were released under MIT.

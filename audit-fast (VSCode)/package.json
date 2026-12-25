@@ -2,14 +2,15 @@
   "name": "audit-fast",
   "displayName": "Audit Fast",
   "description": "Run read-only, offline workspace consistency and exposure checks in VS Code and Copilot Chat.",
-  "version": "0.1.0",
-  "publisher": "Curreg",
+  "version": "0.2.0",
+  "publisher": "curreg",
   "type": "module",
   "icon": "icon.png",
-  "license": "MIT",
+  "license": "Apache-2.0",
   "repository": {
     "type": "git",
-    "url": "https://github.com/Curreg/audit-fast.git"
+    "url": "https://github.com/Curreg/audit-fast.git",
+    "directory": "audit-fast (VSCode)"
   },
   "bugs": {
     "url": "https://github.com/Curreg/audit-fast/issues"
@@ -19,8 +20,8 @@
     "vscode": "^1.100.0"
   },
   "categories": [
-    "Other",
-    "Programming Languages"
+    "Linters",
+    "Other"
   ],
   "keywords": [
     "audit",
@@ -31,10 +32,6 @@
     "secrets"
   ],
   "main": "./dist/extension.cjs",
-  "activationEvents": [
-    "onCommand:auditFast.runWorkspaceAudit",
-    "onLanguageModelTool:auditFast_audit_workspace"
-  ],
   "contributes": {
     "commands": [
       {
@@ -66,8 +63,8 @@
     "vscode:prepublish": "npm run bundle"
   },
   "dependencies": {
-    "jsonc-parser": "^3.3.1",
-    "yaml": "^2.8.1"
+    "jsonc-parser": "3.3.1",
+    "yaml": "2.9.1"
   },
   "devDependencies": {
     "@vscode/vsce": "^4.1.2-15",

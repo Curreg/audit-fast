@@ -18,9 +18,9 @@ const PATH_FIELDS = new Set([
   'stylesheet', 'target'
 ]);
 const MAX_FINDINGS = 500;
-const SECRET_PATTERN = /(?:api[_-]?key|secret|access[_-]?token|password|passwd|authorization)\s*["']?\s*[:=]\s*["']?([A-Za-z0-9._~+/-]{12,})/i;
+const SECRET_PATTERN = /(?:api[_-]?key|secret|access[_-]?token|password|passwd|authorization)\s*["']?\s*[:=]\s*["']?([A-Za-z0-9._~+/-]{12,})/gi;
 const PLACEHOLDER_PATTERN = /^(?:your[_ -].*|change[_ -]me|example|placeholder|<.*>|\$\{.*\})$/i;
-const KNOWN_TOKEN_PATTERN = /(?:gh[pousr]_[A-Za-z0-9_]{20,}|github_pat_[A-Za-z0-9_]{20,}|AKIA[0-9A-Z]{16}|sk_live_[A-Za-z0-9]{16,})/;
+const KNOWN_TOKEN_PATTERN = /(?:gh[pousr]_[A-Za-z0-9_]{20,}|github_pat_[A-Za-z0-9_]{20,}|AKIA[0-9A-Z]{16}|sk_live_[A-Za-z0-9]{16,})/g;
 const AUDIT_FAST_VERSION = '0.2.0';
 const MAX_LINE_LENGTH = 2000;
 const MAX_YAML_BYTES = 2 * 1024 * 1024;
@@ -66,8 +66,10 @@ function withinYamlDepth(value, depth) {
 }
 
 function containsCredential(text) {
+  KNOWN_TOKEN_PATTERN.lastIndex = 0;
   if (KNOWN_TOKEN_PATTERN.test(text)) return true;
-  const secretMatch = text.match(SECRET_PATTERN);
+  SECRET_PATTERN.lastIndex = 0;
+  const secretMatch = SECRET_PATTERN.exec(text);
   return Boolean(secretMatch && !PLACEHOLDER_PATTERN.test(secretMatch[1]));
 }
 

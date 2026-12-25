@@ -218,6 +218,19 @@ test('maxFindings limits the number of findings in full-mode receipts', () => {
   assert.equal(receipt.split('\n').filter((line) => /^M src\/f\d+\.js:\d+ possible-secret$/.test(line)).length, 5);
 });
 
+test('redacts every credential match in a single missing link', () => {
+  const tokenA = `ghp_${'a'.repeat(20)}`;
+  const tokenB = `ghp_${'b'.repeat(20)}`;
+  const result = analyzeFiles([
+    { relativePath: 'README.md', text: `[x](./docs/${tokenA}-${tokenB}.md)` }
+  ], []);
+  const missing = result.issues.filter((issue) => issue.ruleId === 'missing-file-reference');
+  assert.equal(missing.length, 1);
+  const report = formatReport(result);
+  assert.doesNotMatch(report, new RegExp(`${tokenA}|${tokenB}`));
+  assert.equal(report.split('ghp_***').length - 1, 2);
+});
+
 test('receipt format matches snapshot', () => {
   const result = {
     filesScanned: 3,

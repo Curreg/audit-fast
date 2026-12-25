@@ -39,7 +39,7 @@ Audit Fast reads eligible text files inside the trusted local workspace and make
 - **Skipped without reading:** `.env*` files (only counted), binaries, files over 512 KB, `package-lock.json`, `yarn.lock`, `pnpm-lock.yaml`, `*.min.js`, and anything excluded by `.gitignore`-style `.auditfastignore` or the built-in ignore list (`node_modules`, `.git`, `dist`, `build`, `coverage`, `out`, `target`, `.next`, `.venv`).
 - **Redacted:** credential-like values in findings show at most the first four characters plus `***`; `.npmrc` and `*.log` report only rule, path, and line; control, bidi-override, and zero-width characters are stripped from Copilot Chat output.
 - **Cache:** per-file SHA-256 hash and finding count are kept in workspace state; file contents are never stored.
-- **Writes:** only via **Export Agent Files** (writes `AGENTS.md`, `SKILL.md`, or `.github/copilot-instructions.md` inside the workspace root after confirmation, never overwriting without a second confirmation) and **Show Rules → Export rules to Markdown** (save dialog restricted to the workspace root). Audits themselves never modify files.
+- **Writes:** only via **Export Agent Files** (writes `AGENTS.md`, `SKILL.md`, or `.github/copilot-instructions.md` inside the workspace root after confirmation, never overwriting without a second confirmation) and **Show Rules → Export rules to Markdown** (save dialog restricted to the workspace root). Both refuse symlinked path components and symlinked targets. Audits themselves never modify files.
 
 Audit findings are heuristic and require review; they are not a substitute for a dedicated security scanner.
 

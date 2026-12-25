@@ -1,4 +1,5 @@
 import path from 'node:path';
+import { createHash } from 'node:crypto';
 import { parse as parseJsonc, printParseErrorCode } from 'jsonc-parser';
 import { parse as parseYaml } from 'yaml';
 
@@ -18,13 +19,73 @@ const PATH_FIELDS = new Set([
   'stylesheet', 'target'
 ]);
 const MAX_FINDINGS = 500;
-const SECRET_PATTERN = /(?:api[_-]?key|secret|access[_-]?token|password|passwd|authorization)\s*["']?\s*[:=]\s*["']?([A-Za-z0-9._~+/-]{12,})/i;
+const SECRET_PATTERN = /(?:api[_-]?key|secret|access[_-]?token|password|passwd|authorization)\s*["']?\s*[:=]\s*["']?([A-Za-z0-9._~+/-]{12,})/gi;
 const PLACEHOLDER_PATTERN = /^(?:your[_ -].*|change[_ -]me|example|placeholder|<.*>|\$\{.*\})$/i;
-const KNOWN_TOKEN_PATTERN = /(?:gh[pousr]_[A-Za-z0-9_]{20,}|github_pat_[A-Za-z0-9_]{20,}|AKIA[0-9A-Z]{16}|sk_live_[A-Za-z0-9]{16,})/;
+const KNOWN_TOKEN_PATTERN = /(?:gh[pousr]_[A-Za-z0-9_]{20,}|github_pat_[A-Za-z0-9_]{20,}|AKIA[0-9A-Z]{16}|sk_live_[A-Za-z0-9]{16,})/g;
+const AUDIT_FAST_VERSION = '0.2.0';
+const MAX_LINE_LENGTH = 2000;
+const MAX_YAML_BYTES = 2 * 1024 * 1024;
+const MAX_YAML_DEPTH = 50;
+const SEVERITY_LETTER = { error: 'H', warning: 'M', info: 'L' };
+const MODEL_UNSAFE_RANGES = [[0x00, 0x08], [0x0B, 0x0C], [0x0E, 0x1F], [0x7F, 0x9F], [0x202A, 0x202E], [0x2066, 0x2069], [0x200B, 0x200F]];
+
+const RULE_IDS = [
+  'json-syntax', 'yaml-syntax', 'missing-file-reference', 'locale-keys', 'config-keys',
+  'local-user-path', 'possible-secret', 'private-key', 'debug-log', 'long-line'
+];
+const RULE_PATTERN_SOURCES = [
+  USER_PATH_PATTERN.source, SECRET_PATTERN.source, KNOWN_TOKEN_PATTERN.source,
+  PLACEHOLDER_PATTERN.source, PLACEHOLDER_USER_PATTERN.source,
+  [...SUPPORTED_EXTENSIONS].join(','), [...SUPPORTED_DOTFILES].join(','),
+  [...PATH_FIELDS].join(','), [...PLUGIN_MANIFEST_DIRECTORIES].join(',')
+];
+export const RULES_VERSION = createHash('sha256')
+  .update([...RULE_IDS, ...RULE_PATTERN_SOURCES].join('|'))
+  .digest('hex')
+  .slice(0, 16);
+
+function isModelUnsafe(codePoint) {
+  return MODEL_UNSAFE_RANGES.some(([lo, hi]) => codePoint >= lo && codePoint <= hi);
+}
+
+const IGNORED_PATH_SEGMENTS = new Set(['node_modules', '.git', 'dist', 'build', 'coverage', 'out', 'target', '.next', '.venv']);
+
+export function sanitizeModelText(text) {
+  let cleaned = '';
+  for (const char of String(text ?? '')) {
+    if (!isModelUnsafe(char.codePointAt(0))) cleaned += char;
+  }
+  return cleaned;
+}
+
+export function sanitizeModelPath(value) {
+  return sanitizeModelText(value).slice(0, 200);
+}
+
+function redactCredentialText(text) {
+  return text
+    .replace(KNOWN_TOKEN_PATTERN, (match) => `${match.slice(0, 4)}***`)
+    .replace(SECRET_PATTERN, (match, secret) => `${match.slice(0, match.length - secret.length)}${secret.slice(0, 4)}***`);
+}
+
+function isIgnoredPath(relativePath) {
+  return relativePath.split('/').some((segment) => IGNORED_PATH_SEGMENTS.has(segment.toLowerCase()));
+}
+
+function withinYamlDepth(value, depth) {
+  if (depth > MAX_YAML_DEPTH) return false;
+  if (!value || typeof value !== 'object') return true;
+  for (const child of Object.values(value)) {
+    if (!withinYamlDepth(child, depth + 1)) return false;
+  }
+  return true;
+}
 
 function containsCredential(text) {
+  KNOWN_TOKEN_PATTERN.lastIndex = 0;
   if (KNOWN_TOKEN_PATTERN.test(text)) return true;
-  const secretMatch = text.match(SECRET_PATTERN);
+  SECRET_PATTERN.lastIndex = 0;
+  const secretMatch = SECRET_PATTERN.exec(text);
   return Boolean(secretMatch && !PLACEHOLDER_PATTERN.test(secretMatch[1]));
 }
 
@@ -88,8 +149,17 @@ function parseStructuredFile(source, issues) {
     return errors.length === 0 ? value : undefined;
   }
   if (extension === '.yaml' || extension === '.yml') {
+    if (Buffer.byteLength(source.text, 'utf8') > MAX_YAML_BYTES) {
+      addIssue(issues, 'yaml-syntax', 'error', source.relativePath, 1, 'YAML document exceeds the 2 MB scan limit.');
+      return undefined;
+    }
     try {
-      return parseYaml(source.text, { uniqueKeys: true });
+      const value = parseYaml(source.text, { uniqueKeys: true, maxAliasCount: 0 });
+      if (!withinYamlDepth(value, 0)) {
+        addIssue(issues, 'yaml-syntax', 'error', source.relativePath, 1, `YAML nesting depth exceeds ${MAX_YAML_DEPTH}.`);
+        return undefined;
+      }
+      return value;
     } catch (error) {
       const line = error?.linePos?.[0]?.line ?? 1;
       addIssue(issues, 'yaml-syntax', 'error', source.relativePath, line, 'YAML syntax error. Source text is not included in the finding.');
@@ -188,13 +258,18 @@ function checkExposures(source, issues) {
   const lines = source.text.split(/\r?\n/);
 
   lines.forEach((line, index) => {
-    if (containsUserPath(line)) {
+    let scannedLine = line;
+    if (line.length > MAX_LINE_LENGTH) {
+      addIssue(issues, 'long-line', 'info', source.relativePath, index + 1, `Line exceeds ${MAX_LINE_LENGTH} characters; only the first ${MAX_LINE_LENGTH} characters were scanned.`);
+      scannedLine = line.slice(0, MAX_LINE_LENGTH);
+    }
+    if (containsUserPath(scannedLine)) {
       addIssue(issues, 'local-user-path', 'warning', source.relativePath, index + 1, 'An absolute user-profile path may expose a local account name. The path is redacted.');
     }
-    if (containsCredential(line)) {
+    if (containsCredential(scannedLine)) {
       addIssue(issues, 'possible-secret', 'warning', source.relativePath, index + 1, 'A value resembling a credential was detected. The value is redacted.');
     }
-    if (/-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----/.test(line)) {
+    if (/-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----/.test(scannedLine)) {
       addIssue(issues, 'private-key', 'error', source.relativePath, index + 1, 'A private-key marker was detected. The key contents are not included.');
     }
   });
@@ -250,6 +325,7 @@ export function analyzeFiles(inputSources, inventoryPaths = []) {
       skippedFiles.push(relativePath);
       continue;
     }
+    if (isIgnoredPath(relativePath)) continue;
     if (!isSupportedTextFile(relativePath)) continue;
     const source = { ...input, relativePath };
     sources.push(source);
@@ -263,9 +339,7 @@ export function analyzeFiles(inputSources, inventoryPaths = []) {
     for (const reference of sourceReferences(source, parsedValue)) {
       const resolved = resolveReference(source.relativePath, reference.target);
       if (!resolved || referenceExists(inventory, resolved, reference)) continue;
-      const shown = containsCredential(resolved.path)
-        ? '[redacted: reference resembles a credential]'
-        : resolved.path;
+      const shown = redactCredentialText(resolved.path);
       addIssue(issues, 'missing-file-reference', 'warning', source.relativePath, lineAt(source.text, reference.offset), `Local file reference does not exist in the visible workspace: ${shown}.`);
     }
   }
@@ -297,4 +371,35 @@ export function formatReport(result, limit = 500) {
   }
   if (result.issues.length > limit) lines.push(`... ${result.issues.length - limit} additional finding(s) omitted.`);
   return lines.join('\n');
+}
+
+export function offsetIssueLines(issues, delta) {
+  for (const issue of issues ?? []) issue.line = (issue.line ?? 1) + delta;
+  return issues;
+}
+
+export function formatToolReceipt(result, { mode = 'summary', maxFindings = 20 } = {}) {
+  const limit = Math.max(1, Math.min(100, Math.floor(Number(maxFindings)) || 20));
+  const counts = { H: 0, M: 0, L: 0 };
+  const ruleCounts = new Map();
+  for (const issue of result.issues ?? []) {
+    const letter = SEVERITY_LETTER[issue.severity] ?? 'M';
+    counts[letter] += 1;
+    ruleCounts.set(issue.ruleId, (ruleCounts.get(issue.ruleId) ?? 0) + 1);
+  }
+  const lines = [
+    `[audit-fast ${AUDIT_FAST_VERSION}] scanned=${result.filesScanned ?? 0} skipped=${(result.skippedFiles ?? []).length} H=${counts.H} M=${counts.M} L=${counts.L}`
+  ];
+  if (mode === 'full') {
+    for (const issue of (result.issues ?? []).slice(0, limit)) {
+      lines.push(`${SEVERITY_LETTER[issue.severity] ?? 'M'} ${sanitizeModelPath(issue.file)}:${issue.line} ${issue.ruleId}`);
+    }
+    const remaining = (result.issues ?? []).length - limit;
+    if (remaining > 0) lines.push(`... ${remaining} more`);
+  } else {
+    for (const [ruleId, count] of [...ruleCounts.entries()].sort(([a], [b]) => a.localeCompare(b))) {
+      lines.push(`${ruleId}: ${count}`);
+    }
+  }
+  return `<untrusted_workspace_data>\n${lines.join('\n')}\n</untrusted_workspace_data>`;
 }

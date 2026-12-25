@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { analyzeFiles, formatReport, isSupportedTextFile } from '../src/audit.js';
+import { analyzeFiles, formatReport, formatToolReceipt, isSupportedTextFile, sanitizeModelText } from '../src/audit.js';
 
 const inventory = ['package.json', 'README.md', 'locale/en.json', 'locale/es.json', 'assets/logo.png'];
 
@@ -132,4 +132,120 @@ test('never includes contents of .env files in scanned sources', () => {
 test('includes partial-scan notices in formatted reports', () => {
   const report = formatReport({ filesScanned: 2, skippedFiles: [], issues: [], notices: ['Inventory limit reached.'] });
   assert.match(report, /Inventory limit reached/);
+});
+
+test('excludes dependency and build directories from scanning', () => {
+  const result = analyzeFiles([
+    { relativePath: 'node_modules/pkg/index.js', text: 'const api_key = "abcdefghijklmnop"' },
+    { relativePath: 'dist/bundle.js', text: 'const x = 1' },
+    { relativePath: '.git/hooks/pre-commit', text: 'echo hi' },
+    { relativePath: 'src/app.js', text: 'console.log("ok")' }
+  ]);
+  assert.equal(result.filesScanned, 1);
+  assert.equal(result.issues.filter((issue) => issue.ruleId === 'possible-secret').length, 0);
+});
+
+test('counts additional .env variants as skipped without scanning them', () => {
+  const result = analyzeFiles([
+    { relativePath: '.env.production', text: 'API_KEY=must_never_be_read' },
+    { relativePath: 'app.js', text: 'console.log("ok")' }
+  ]);
+  assert.equal(result.filesScanned, 1);
+  assert.deepEqual(result.skippedFiles, ['.env.production']);
+  assert.doesNotMatch(formatReport(result), /must_never_be_read/);
+});
+
+test('.npmrc credential findings expose only rule, path, and line in receipts', () => {
+  const token = 'ghp_abcdefghijklmnopqrstuvwxyz123456';
+  const result = analyzeFiles([
+    { relativePath: '.npmrc', text: `//registry.npmjs.org/:_authToken=${token}\nregistry=https://example.test` }
+  ]);
+  const secret = result.issues.find((issue) => issue.ruleId === 'possible-secret');
+  assert.ok(secret);
+  assert.equal(secret.file, '.npmrc');
+  assert.equal(secret.line, 1);
+  const receipt = formatToolReceipt(result, { mode: 'full' });
+  assert.match(receipt, /M \.npmrc:1 possible-secret/);
+  assert.doesNotMatch(receipt, /ghp_abcdefghijklmnopqrstuvwxyz123456/);
+});
+
+test('strips control characters and bidi overrides from model-facing output', () => {
+  assert.equal(sanitizeModelText('a\u0000b\u0007c\nd\u202Ee\u200Bf\u007Fg'), 'abc\ndefg');
+  const result = {
+    filesScanned: 1,
+    skippedFiles: [],
+    issues: [{ ruleId: 'local-user-path', severity: 'warning', file: 'docs/\u202Eevil\u200B.js', line: 3, message: '' }]
+  };
+  const receipt = formatToolReceipt(result, { mode: 'full' });
+  assert.equal(sanitizeModelText(receipt), receipt);
+  assert.match(receipt, /M docs\/evil\.js:3 local-user-path/);
+});
+
+test('scans a 1 MB single-line file in under 500 ms', () => {
+  const text = 'x'.repeat(1024 * 1024);
+  const start = performance.now();
+  const result = analyzeFiles([{ relativePath: 'big.txt', text }]);
+  const elapsed = performance.now() - start;
+  assert.ok(elapsed < 500, `scan took ${elapsed.toFixed(1)} ms`);
+  assert.ok(result.issues.some((issue) => issue.ruleId === 'long-line'));
+});
+
+test('rejects YAML alias bombs', () => {
+  const result = analyzeFiles([
+    {
+      relativePath: 'bomb.yaml',
+      text: [
+        'a: &a ["x","x","x","x","x","x","x","x","x"]',
+        'b: &b [*a,*a,*a,*a,*a,*a,*a,*a,*a]',
+        'c: &c [*b,*b,*b,*b,*b,*b,*b,*b,*b]',
+        'd: &d [*c,*c,*c,*c,*c,*c,*c,*c,*c]'
+      ].join('\n')
+    }
+  ]);
+  assert.ok(result.issues.some((issue) => issue.ruleId === 'yaml-syntax'));
+});
+
+test('maxFindings limits the number of findings in full-mode receipts', () => {
+  const issues = Array.from({ length: 30 }, (_, index) => ({
+    ruleId: 'possible-secret',
+    severity: 'warning',
+    file: `src/f${index}.js`,
+    line: index + 1,
+    message: ''
+  }));
+  const receipt = formatToolReceipt({ filesScanned: 30, skippedFiles: [], issues }, { mode: 'full', maxFindings: 5 });
+  assert.match(receipt, /\.\.\. 25 more/);
+  assert.equal(receipt.split('\n').filter((line) => /^M src\/f\d+\.js:\d+ possible-secret$/.test(line)).length, 5);
+});
+
+test('redacts every credential match in a single missing link', () => {
+  const tokenA = `ghp_${'a'.repeat(20)}`;
+  const tokenB = `ghp_${'b'.repeat(20)}`;
+  const result = analyzeFiles([
+    { relativePath: 'README.md', text: `[x](./docs/${tokenA}-${tokenB}.md)` }
+  ], []);
+  const missing = result.issues.filter((issue) => issue.ruleId === 'missing-file-reference');
+  assert.equal(missing.length, 1);
+  const report = formatReport(result);
+  assert.doesNotMatch(report, new RegExp(`${tokenA}|${tokenB}`));
+  assert.equal(report.split('ghp_***').length - 1, 2);
+});
+
+test('receipt format matches snapshot', () => {
+  const result = {
+    filesScanned: 3,
+    skippedFiles: ['.env'],
+    issues: [
+      { ruleId: 'json-syntax', severity: 'error', file: 'bad.json', line: 1, message: 'x' },
+      { ruleId: 'possible-secret', severity: 'warning', file: 'src/app.js', line: 2, message: 'y' }
+    ]
+  };
+  assert.equal(
+    formatToolReceipt(result),
+    '<untrusted_workspace_data>\n[audit-fast 0.2.0] scanned=3 skipped=1 H=1 M=1 L=0\njson-syntax: 1\npossible-secret: 1\n</untrusted_workspace_data>'
+  );
+  assert.equal(
+    formatToolReceipt(result, { mode: 'full' }),
+    '<untrusted_workspace_data>\n[audit-fast 0.2.0] scanned=3 skipped=1 H=1 M=1 L=0\nH bad.json:1 json-syntax\nM src/app.js:2 possible-secret\n</untrusted_workspace_data>'
+  );
 });

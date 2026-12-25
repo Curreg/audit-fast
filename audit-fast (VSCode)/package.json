@@ -1,15 +1,16 @@
 {
   "name": "audit-fast",
   "displayName": "Audit Fast",
-  "description": "Run read-only, offline workspace consistency and exposure checks in VS Code and Copilot Chat.",
-  "version": "0.1.0",
-  "publisher": "Curreg",
+  "description": "Run read-only workspace consistency and exposure checks in VS Code and Copilot Chat. Export agent instruction files on request.",
+  "version": "0.2.0",
+  "publisher": "curreg",
   "type": "module",
   "icon": "icon.png",
-  "license": "MIT",
+  "license": "Apache-2.0",
   "repository": {
     "type": "git",
-    "url": "https://github.com/Curreg/audit-fast.git"
+    "url": "https://github.com/Curreg/audit-fast.git",
+    "directory": "audit-fast (VSCode)"
   },
   "bugs": {
     "url": "https://github.com/Curreg/audit-fast/issues"
@@ -19,8 +20,8 @@
     "vscode": "^1.100.0"
   },
   "categories": [
-    "Other",
-    "Programming Languages"
+    "Linters",
+    "Other"
   ],
   "keywords": [
     "audit",
@@ -32,8 +33,7 @@
   ],
   "main": "./dist/extension.cjs",
   "activationEvents": [
-    "onCommand:auditFast.runWorkspaceAudit",
-    "onLanguageModelTool:auditFast_audit_workspace"
+    "onStartupFinished"
   ],
   "contributes": {
     "commands": [
@@ -41,8 +41,76 @@
         "command": "auditFast.runWorkspaceAudit",
         "title": "Audit Fast: Run Workspace Audit",
         "category": "Audit Fast"
+      },
+      {
+        "command": "auditFast.auditActiveFile",
+        "title": "Audit Fast: Audit Active File",
+        "category": "Audit Fast"
+      },
+      {
+        "command": "auditFast.auditSelection",
+        "title": "Audit Fast: Audit Selection",
+        "category": "Audit Fast"
+      },
+      {
+        "command": "auditFast.scanExposures",
+        "title": "Audit Fast: Scan Exposures",
+        "category": "Audit Fast"
+      },
+      {
+        "command": "auditFast.checkSyntax",
+        "title": "Audit Fast: Check Syntax",
+        "category": "Audit Fast"
+      },
+      {
+        "command": "auditFast.checkLinksAndKeys",
+        "title": "Audit Fast: Check Links and Keys",
+        "category": "Audit Fast"
+      },
+      {
+        "command": "auditFast.showLastReport",
+        "title": "Audit Fast: Show Last Report",
+        "category": "Audit Fast"
+      },
+      {
+        "command": "auditFast.showRules",
+        "title": "Audit Fast: Show Rules",
+        "category": "Audit Fast"
+      },
+      {
+        "command": "auditFast.exportAgentFiles",
+        "title": "Audit Fast: Export Agent Files",
+        "category": "Audit Fast"
       }
     ],
+    "menus": {
+      "editor/context": [
+        {
+          "command": "auditFast.auditActiveFile",
+          "group": "auditFast@1"
+        },
+        {
+          "command": "auditFast.auditSelection",
+          "group": "auditFast@2",
+          "when": "editorHasSelection"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Audit Fast",
+      "properties": {
+        "auditFast.proMode": {
+          "type": "boolean",
+          "default": false,
+          "description": "Show Audit Fast findings as Diagnostics and a status bar item."
+        },
+        "auditFast.scanOnSave": {
+          "type": "boolean",
+          "default": false,
+          "description": "Audit the active file 1.5 seconds after it is saved."
+        }
+      }
+    },
     "languageModelTools": [
       {
         "name": "auditFast_audit_workspace",
@@ -53,7 +121,26 @@
         "modelDescription": "Audits the currently open, trusted local VS Code workspace for JSON/JSONC and YAML syntax issues, mismatched locale keys, missing local file references, hardcoded user-profile paths, and likely exposed secrets. It does not modify files, make network requests, or return file contents or secret values. Use only when the user asks to audit or cross-check the workspace. The findings are returned to the selected chat model, so obtain user confirmation before invocation.",
         "inputSchema": {
           "type": "object",
-          "properties": {},
+          "properties": {
+            "mode": {
+              "type": "string",
+              "enum": ["summary", "full"],
+              "default": "summary",
+              "description": "summary returns header plus per-rule counts; full also lists findings."
+            },
+            "path": {
+              "type": "string",
+              "maxLength": 200,
+              "description": "Optional workspace-relative path prefix to restrict the scan."
+            },
+            "maxFindings": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "description": "Maximum number of findings listed in full mode."
+            }
+          },
           "additionalProperties": false
         }
       }
@@ -62,12 +149,12 @@
   "scripts": {
     "test": "node --test",
     "bundle": "esbuild src/extension.js --bundle --platform=node --format=cjs --external:vscode --outfile=dist/extension.cjs",
-    "check": "npm run bundle && node --check src/audit.js && node --check src/extension.js && node --check dist/extension.cjs && node --test",
+    "check": "npm run bundle && node scripts/check-bundle.js && node --check src/audit.js && node --check src/extension.js && node --check dist/extension.cjs && node --test",
     "vscode:prepublish": "npm run bundle"
   },
   "dependencies": {
-    "jsonc-parser": "^3.3.1",
-    "yaml": "^2.8.1"
+    "jsonc-parser": "3.3.1",
+    "yaml": "2.9.1"
   },
   "devDependencies": {
     "@vscode/vsce": "^4.1.2-15",

@@ -3,12 +3,12 @@ name: Claude Plugin CI
 on:
   push:
     paths:
-      - "audit-fast (Claude)/**"
+      - "audit-fast-claude/**"
       - ".claude-plugin/**"
       - ".github/workflows/claude-plugin-ci.yml"
   pull_request:
     paths:
-      - "audit-fast (Claude)/**"
+      - "audit-fast-claude/**"
       - ".claude-plugin/**"
       - ".github/workflows/claude-plugin-ci.yml"
   workflow_dispatch:
@@ -32,23 +32,23 @@ jobs:
           node-version: ${{ matrix.node-version }}
 
       - name: Install (lockfile check)
-        working-directory: "audit-fast (Claude)"
+        working-directory: "audit-fast-claude"
         run: npm ci --ignore-scripts
 
       - name: Syntax check
-        working-directory: "audit-fast (Claude)"
+        working-directory: "audit-fast-claude"
         run: |
           node --check scripts/guard.mjs
           node --check scripts/scan.mjs
           node --check scripts/verify.mjs
 
       - name: Static security & manifest verification
-        run: node "audit-fast (Claude)/scripts/verify.mjs"
+        run: node "audit-fast-claude/scripts/verify.mjs"
 
       - name: Unit tests
-        working-directory: "audit-fast (Claude)"
+        working-directory: "audit-fast-claude"
         run: node --test
 
       - name: Dependency audit
-        working-directory: "audit-fast (Claude)"
+        working-directory: "audit-fast-claude"
         run: npm audit --audit-level=high

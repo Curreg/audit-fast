@@ -22,7 +22,7 @@ const MD_LINK_RE = /!?\[[^\]]*\]\(\s*(?:<([^>]+)>|([^\s)]+))[^)]*\)/g;
 const PLACEHOLDER_RE = /^(?:your[_ -]|change[_ -]me|example|placeholder|<|\$\{)/i;
 
 function sanitize(s) {
-  return String(s).replace(/\x1b\[[0-9;]*[A-Za-z]/g, '').replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g, '');
+  return String(s).replace(/\x1b\[[0-9;]*[A-Za-z]/g, '').replace(/[\x00-\x1F\x7F]/g, ' ').replace(/\s+/g, ' ').trim();
 }
 
 function redactValue(s) {

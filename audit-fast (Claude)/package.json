@@ -1,9 +1,16 @@
 {
-  "name": "audit-fast",
-  "version": "0.1.1",
-  "description": "Read-only audit & cross-check, token-efficient, without retry loop",
+  "name": "@curreg/audit-fast-claude-plugin",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Read-only batch workspace audit, secret leak redaction, and fail-fast shell guard with zero dependencies.",
   "type": "module",
-  "main": "server/index.js",
-  "author": "Curreg",
-  "license": "MIT"
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "test": "node --test",
+    "verify": "node scripts/verify.mjs",
+    "scan": "node scripts/scan.mjs"
+  }
 }

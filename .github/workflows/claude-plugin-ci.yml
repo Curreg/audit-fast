@@ -1,0 +1,54 @@
+name: Claude Plugin CI
+
+on:
+  push:
+    paths:
+      - "audit-fast (Claude)/**"
+      - ".claude-plugin/**"
+      - ".github/workflows/claude-plugin-ci.yml"
+  pull_request:
+    paths:
+      - "audit-fast (Claude)/**"
+      - ".claude-plugin/**"
+      - ".github/workflows/claude-plugin-ci.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest, ubuntu-latest]
+        node-version: [20, 22]
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: ${{ matrix.node-version }}
+
+      - name: Install (lockfile check)
+        working-directory: "audit-fast (Claude)"
+        run: npm ci --ignore-scripts
+
+      - name: Syntax check
+        working-directory: "audit-fast (Claude)"
+        run: |
+          node --check scripts/guard.mjs
+          node --check scripts/scan.mjs
+          node --check scripts/verify.mjs
+
+      - name: Static security & manifest verification
+        run: node "audit-fast (Claude)/scripts/verify.mjs"
+
+      - name: Unit tests
+        working-directory: "audit-fast (Claude)"
+        run: node --test
+
+      - name: Dependency audit
+        working-directory: "audit-fast (Claude)"
+        run: npm audit --audit-level=high

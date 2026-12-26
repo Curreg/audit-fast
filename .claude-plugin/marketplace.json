@@ -1,0 +1,13 @@
+{
+  "name": "curreg-audit-fast",
+  "owner": {
+    "name": "Curreg"
+  },
+  "plugins": [
+    {
+      "name": "audit-fast",
+      "source": "./audit-fast (Claude)",
+      "description": "Read-only batch workspace audit, secret leak redaction, and fail-fast shell guard with zero dependencies."
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "name": "audit-fast",
+  "version": "1.0.0",
+  "description": "Read-only batch workspace audit, secret leak redaction, and fail-fast shell guard with zero dependencies.",
+  "author": {
+    "name": "Curreg"
+  },
+  "license": "Apache-2.0",
+  "repository": "https://github.com/Curreg/audit-fast",
+  "homepage": "https://github.com/Curreg/audit-fast#readme",
+  "keywords": [
+    "audit-fast",
+    "audit",
+    "read-only",
+    "fail-fast",
+    "circuit-breaker",
+    "security-scan",
+    "secret-redaction",
+    "token-efficient"
+  ]
+}

@@ -25,6 +25,17 @@ function sanitize(s) {
   return String(s).replace(/\x1b\[[0-9;]*[A-Za-z]/g, '').replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g, '');
 }
 
+function redactValue(s) {
+  const txt = String(s);
+  LOCAL_PATH_RE.lastIndex = 0;
+  if (LOCAL_PATH_RE.test(txt)) return '<redacted>';
+  for (const [, re] of SECRET_PATTERNS) {
+    re.lastIndex = 0;
+    if (re.test(txt)) return '<redacted>';
+  }
+  return txt;
+}
+
 function isSensitiveSkip(relPosix) {
   const name = path.posix.basename(relPosix).toLowerCase();
   if (/^\.env(?:$|\.)/.test(name)) return !/^\.env\.(?:example|sample|template)$/.test(name);
@@ -180,6 +191,7 @@ function run() {
       process.stderr.write(`[audit-fast] Rejected symlink/path escaping root: ${sanitize(tp)}\n`);
       process.exit(1);
     }
+    if (files.length >= opts.maxFiles) { notices.push(`File limit reached (${opts.maxFiles}); remaining targets skipped.`); break; }
     if (lst.isDirectory()) walk(real);
     else if (lst.isFile()) {
       const rel = path.relative(rootReal, real).split(path.sep).join('/');
@@ -257,14 +269,20 @@ function run() {
             const list = jsonByDir.get(dir) ?? [];
             list.push({ rel: f.rel, keys: flattenKeys(obj) });
             jsonByDir.set(dir, list);
+            const manifestDir = path.posix.basename(dir) === '.claude-plugin' ? path.posix.dirname(dir) : dir;
             for (const val of collectPathValues(obj)) {
               if (/^(?:https?:|mailto:|#|\$|\{)/i.test(val) || val.includes('://')) continue;
-              const base = val.startsWith('./') || val.startsWith('../') ? path.posix.join(dir, val) : val;
-              if (!fileExistsRel(base)) add('MEDIUM', f.rel, 1, 'missing-file-reference', `Missing local path reference: ${val}`);
+              const relBase = path.posix.join(manifestDir === '.' ? '' : manifestDir, val);
+              const found = fileExistsRel(relBase) || (!val.startsWith('./') && !val.startsWith('../') && fileExistsRel(val));
+              if (!found) add('MEDIUM', f.rel, 1, 'missing-file-reference', `Missing local path reference: ${redactValue(val)}`);
             }
           }
         } catch (err) {
-          if (checkSyn) add('HIGH', f.rel, 1, 'json-syntax', `Invalid JSON: ${err.message}`);
+          if (checkSyn) {
+            const posMatch = String(err.message).match(/(?:position \d+|line \d+ column \d+)/i);
+            const loc = posMatch ? ` (${posMatch[0]})` : '';
+            add('HIGH', f.rel, 1, 'json-syntax', `Invalid JSON syntax${loc}.`);
+          }
         }
       } else if (checkSyn && (ext === '.yaml' || ext === '.yml')) {
         for (let i = 0; i < lines.length; i++) {
@@ -286,10 +304,12 @@ function run() {
         MD_LINK_RE.lastIndex = 0;
         let m;
         while ((m = MD_LINK_RE.exec(lines[i])) !== null) {
-          const raw = (m[1] ?? m[2] ?? '').split('#')[0].trim();
+          const raw = (m[1] ?? m[2] ?? '').split('#')[0].split('?')[0].trim();
           if (!raw || /^(?:https?:|mailto:|data:)/i.test(raw)) continue;
-          const target = path.posix.join(dir === '.' ? '' : dir, raw);
-          if (!fileExistsRel(target)) add('LOW', f.rel, i + 1, 'missing-file-reference', `Missing Markdown link target: ${raw}`);
+          let decoded = raw;
+          try { decoded = decodeURIComponent(raw); } catch { /* keep raw */ }
+          const target = path.posix.join(dir === '.' ? '' : dir, decoded);
+          if (!fileExistsRel(target)) add('LOW', f.rel, i + 1, 'missing-file-reference', `Missing Markdown link target: ${redactValue(decoded)}`);
         }
       }
     }
@@ -299,12 +319,14 @@ function run() {
     for (const [dir, list] of jsonByDir.entries()) {
       if (list.length < 2) continue;
       if (!/(?:locale|i18n|config)/i.test(dir)) continue;
-      const base = list[0];
-      for (let i = 1; i < list.length; i++) {
-        const cur = list[i];
-        const missing = [...base.keys].filter(k => !cur.keys.has(k));
+      const allKeys = new Set();
+      for (const item of list) {
+        for (const k of item.keys) allKeys.add(k);
+      }
+      for (const cur of list) {
+        const missing = [...allKeys].filter(k => !cur.keys.has(k));
         if (missing.length > 0) {
-          add('MEDIUM', cur.rel, 1, 'key-parity', `Missing ${missing.length} key(s) compared to ${path.posix.basename(base.rel)}`);
+          add('MEDIUM', cur.rel, 1, 'key-parity', `Missing ${missing.length} key(s) compared to sibling union`);
         }
       }
     }

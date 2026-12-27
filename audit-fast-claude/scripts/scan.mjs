@@ -1,3 +1,4 @@
+import { checkConfigContent } from '../lib/core.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
@@ -265,11 +266,14 @@ function run() {
         try {
           const obj = JSON.parse(text);
           if (checkLinks) {
-            const dir = path.posix.dirname(f.rel);
+            const rawDir = path.posix.dirname(f.rel);
+            const grandDir = path.posix.dirname(rawDir);
+            const isExtLocale = /(?:^|\/)_locales$/i.test(grandDir);
+            const dir = isExtLocale ? `${grandDir}/*/${path.posix.basename(f.rel).toLowerCase()}` : rawDir;
             const list = jsonByDir.get(dir) ?? [];
-            list.push({ rel: f.rel, keys: flattenKeys(obj) });
+            list.push({ rel: f.rel, keys: isExtLocale && obj && typeof obj === 'object' && !Array.isArray(obj) ? new Set(Object.keys(obj)) : flattenKeys(obj) });
             jsonByDir.set(dir, list);
-            const manifestDir = path.posix.basename(dir) === '.claude-plugin' ? path.posix.dirname(dir) : dir;
+            const manifestDir = path.posix.basename(rawDir) === '.claude-plugin' ? path.posix.dirname(rawDir) : rawDir;
             for (const val of collectPathValues(obj)) {
               if (/^(?:https?:|mailto:|#|\$|\{)/i.test(val) || val.includes('://')) continue;
               const relBase = path.posix.join(manifestDir === '.' ? '' : manifestDir, val);
@@ -290,10 +294,7 @@ function run() {
           if (/^\t/.test(lines[i])) add('MEDIUM', f.rel, i + 1, 'yaml-heuristic', 'Heuristic YAML warning: tab indentation.');
         }
       } else if (checkSyn && ext === '.toml') {
-        for (let i = 0; i < lines.length; i++) {
-          const t = lines[i].trim();
-          if (t.startsWith('[') && !t.includes(']')) add('MEDIUM', f.rel, i + 1, 'toml-heuristic', 'Heuristic TOML warning: unclosed section header.');
-        }
+        for (const x of checkConfigContent(f.rel, text)) add(x.severity, x.file, x.line, x.ruleId, x.message);
       }
     }
 

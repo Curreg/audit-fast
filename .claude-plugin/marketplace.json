@@ -6,7 +6,7 @@
   "plugins": [
     {
       "name": "audit-fast",
-      "source": "./audit-fast (Claude)",
+      "source": "./audit-fast-claude",
       "description": "Read-only batch workspace audit, secret leak redaction, and fail-fast shell guard with zero dependencies."
     }
   ]

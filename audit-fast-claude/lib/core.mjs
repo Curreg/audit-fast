@@ -71,7 +71,7 @@ const TOKEN_PATTERNS = [
   ['private-key-header', /-----BEGIN [A-Z0-9 ]{0,40}PRIVATE KEY-----/],
 ];
 
-const CRED_ASSIGN_RE = /(?:^|[^A-Za-z0-9])(?:api[_-]?key|access[_-]?token|secret|token|password|passwd|client[_-]?secret)\b["']?\s*[:=]\s*(?:"([^"\s]{12,})"|'([^'\s]{12,})'|([^\s"'#,;()}]{12,}))/i;
+const CRED_ASSIGN_RE = /(?:^|[^A-Za-z0-9])(?:api[_-]?key|secret|access[_-]?token|auth[_-]?token|token|password|passwd|client[_-]?secret)\b["']?\s*[:=]\s*["']?([^"'\s,;}\])#`]{12,})["']?(?=["'\s,;}\])#]|$)/i;
 const DUMMY_VALUE_RE = /^(?:x+|0+|your[_-].*|example.*|placeholder.*|redacted.*|changeme.*|dummy.*|test[_-].*|sample.*|<.*>|\$\{.*\}|\{\{.*\}\})$/i;
 
 const USER_PATH_RE = /(?:[A-Za-z]:\\{1,2}Users\\{1,2}[^\\/:*?"<>|\s'"]+|[A-Za-z]:\/Users\/[^\/:*?"<>|\s'"]+|\/Users\/[^\/\s'"]+|\/home\/[^\/\s'"]+)/g;
@@ -317,7 +317,11 @@ export function redactSecretsInText(input, { redactPaths = true } = {}) {
   }
   out = out.replace(
     new RegExp(CRED_ASSIGN_RE.source, 'gi'),
-    (full, val) => (DUMMY_VALUE_RE.test(val) ? full : full.slice(0, full.length - val.length - 1) + '<redacted>' + full[full.length - 1]),
+    (full, val) => {
+      if (!val || DUMMY_VALUE_RE.test(val)) return full;
+      const idx = full.lastIndexOf(val);
+      return idx === -1 ? full : full.slice(0, idx) + '<redacted>' + full.slice(idx + val.length);
+    },
   );
   if (redactPaths) {
     out = out.replace(USER_PATH_RE, (m) => (PLACEHOLDER_USER_RE.test(m) ? m : '<redacted>'));
@@ -411,8 +415,8 @@ export function checkConfigContent(relPath, content) {
         if (c === '#') break;
         if (s.startsWith('"""', j) || s.startsWith("'''", j)) { mlQuote = s.slice(j, j + 3); j += 2; }
         else if (c === '"' || c === "'") q = c;
-        else if (c === '[') arrayDepth++;
-        else if (c === ']') arrayDepth = Math.max(0, arrayDepth - 1);
+        else if ((c === '[' || c === '{')) arrayDepth++;
+        else if ((c === ']' || c === '}')) arrayDepth = Math.max(0, arrayDepth - 1);
       }
     };
     const splitKey = (s) => (s.match(/"(?:\\.|[^"\\])*"|'[^']*'|[^.\s"']+/g) || [])

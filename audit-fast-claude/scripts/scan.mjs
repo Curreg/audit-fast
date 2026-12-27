@@ -266,7 +266,10 @@ function run() {
         try {
           const obj = JSON.parse(text);
           if (checkLinks) {
-            const dir = path.posix.dirname(f.rel);
+            const rawDir = path.posix.dirname(f.rel);
+            const grandDir = path.posix.dirname(rawDir);
+            const isExtLocale = /(?:^|\/)_locales$/i.test(grandDir);
+            const dir = isExtLocale ? `${grandDir}/*/${path.posix.basename(f.rel).toLowerCase()}` : rawDir;
             const list = jsonByDir.get(dir) ?? [];
             list.push({ rel: f.rel, keys: flattenKeys(obj) });
             jsonByDir.set(dir, list);

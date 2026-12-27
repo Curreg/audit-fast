@@ -310,7 +310,7 @@ export function isIgnored(relPosix, isDir, rules) {
   return false;
 }
 
-export function redactSecretsInText(input) {
+export function redactSecretsInText(input, { redactPaths = true } = {}) {
   let out = sanitizeText(input);
   for (const [, re] of TOKEN_PATTERNS) {
     out = out.replace(new RegExp(re.source, re.flags.includes('g') ? re.flags : re.flags + 'g'), '<redacted>');
@@ -319,14 +319,16 @@ export function redactSecretsInText(input) {
     new RegExp(CRED_ASSIGN_RE.source, 'gi'),
     (full, val) => (DUMMY_VALUE_RE.test(val) ? full : full.slice(0, full.length - val.length - 1) + '<redacted>' + full[full.length - 1]),
   );
-  out = out.replace(USER_PATH_RE, (m) => (PLACEHOLDER_USER_RE.test(m) ? m : '<redacted>'));
+  if (redactPaths) {
+    out = out.replace(USER_PATH_RE, (m) => (PLACEHOLDER_USER_RE.test(m) ? m : '<redacted>'));
+  }
   return out;
 }
 
 function makeFinding(severity, file, line, ruleId, message) {
   return {
     severity,
-    file: neutralizeDelimiters(redactSecretsInText(toPosixRel(file))),
+    file: neutralizeDelimiters(redactSecretsInText(toPosixRel(file), { redactPaths: false })),
     line: Math.max(1, Math.trunc(Number(line) || 1)),
     ruleId: sanitizeText(ruleId),
     message: neutralizeDelimiters(redactSecretsInText(message)),
@@ -461,7 +463,7 @@ export function checkConfigContent(relPath, content) {
         }
         continue;
       }
-      const kv = /^([A-Za-z0-9_.-]+|"[^"]+"|'[^']+')\s*=/.exec(rawLine);
+      const kv = /^((?:[A-Za-z0-9_-]+|"(?:\\.|[^"\\])*"|'[^']*')(?:\s*\.\s*(?:[A-Za-z0-9_-]+|"(?:\\.|[^"\\])*"|'[^']*'))*)\s*=/.exec(rawLine);
       if (kv) {
         const fk = section + '::' + kv[1];
         if (seenKeys.has(fk)) {

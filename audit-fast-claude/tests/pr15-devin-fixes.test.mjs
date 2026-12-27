@@ -58,3 +58,44 @@ test('Devin #585: browser extension _locales/<lang>/messages.json parity is chec
     fs.rmSync(tmp, { recursive: true, force: true });
   }
 });
+
+test('PR #15 Devin round-2 fixes: optional locale description, locale-relative links, getPassword(), quoted creds', () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'af-pr15-r2-'));
+  try {
+    const enDir = path.join(tmp, '_locales', 'en');
+    const idDir = path.join(tmp, '_locales', 'id');
+    fs.mkdirSync(enDir, { recursive: true });
+    fs.mkdirSync(idDir, { recursive: true });
+    fs.writeFileSync(path.join(enDir, 'icon.png'), Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]));
+    fs.writeFileSync(
+      path.join(enDir, 'messages.json'),
+      JSON.stringify({ hello: { message: 'Hi', description: 'Optional desc' }, icon: './icon.png' })
+    );
+    fs.writeFileSync(
+      path.join(idDir, 'messages.json'),
+      JSON.stringify({ hello: { message: 'Halo' }, icon: '../en/icon.png' })
+    );
+    const res = spawnSync(
+      process.execPath,
+      [path.join(PLUGIN_ROOT, 'scripts', 'scan.mjs'), '--root', tmp],
+      { encoding: 'utf8', cwd: tmp }
+    );
+    assert.equal(res.status, 0, res.stderr || res.stdout);
+    assert.match(res.stdout, /issues=0\b/, res.stdout);
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+
+  const lookupFindings = checkExposuresContent('app.js', 'const cfg = { password: getPassword() };');
+  assert.equal(lookupFindings.length, 0, JSON.stringify(lookupFindings));
+
+  const raw1 = 'x9k,m2p;q7r#456';
+  const out1 = redactSecretsInText(`missing.md?password="${raw1}"`);
+  assert.equal(out1.includes(raw1), false, out1);
+  assert.match(out1, /<redacted>/);
+
+  const raw2 = 'k7v m2p,q9r;z4t';
+  const out2 = redactSecretsInText(`missing.md?token='${raw2}'`);
+  assert.equal(out2.includes(raw2), false, out2);
+  assert.match(out2, /<redacted>/);
+});

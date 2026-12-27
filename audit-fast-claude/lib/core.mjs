@@ -71,7 +71,7 @@ const TOKEN_PATTERNS = [
   ['private-key-header', /-----BEGIN [A-Z0-9 ]{0,40}PRIVATE KEY-----/],
 ];
 
-const CRED_ASSIGN_RE = /(?:^|[^A-Za-z0-9])(?:api[_-]?key|secret|access[_-]?token|auth[_-]?token|token|password|passwd|client[_-]?secret)\b["']?\s*[:=]\s*["']?([^"'\s,;}\])#`]{12,})["']?(?=["'\s,;}\])#]|$)/i;
+const CRED_ASSIGN_RE = /(?:^|[^A-Za-z0-9])(?:api[_-]?key|secret|access[_-]?token|auth[_-]?token|token|password|passwd|client[_-]?secret)\b["']?\s*[:=]\s*(?:"((?:\\.|[^"\\\r\n]){12,})"|'((?:\\.|[^'\\\r\n]){12,})'|([^"'\s,;}\(\)#]{12,})(?=["'\s,;}\)#]|$))/i;
 const DUMMY_VALUE_RE = /^(?:x+|0+|your[_-].*|example.*|placeholder.*|redacted.*|changeme.*|dummy.*|test[_-].*|sample.*|<.*>|\$\{.*\}|\{\{.*\}\})$/i;
 
 const USER_PATH_RE = /(?:[A-Za-z]:\\{1,2}Users\\{1,2}[^\\/:*?"<>|\s'"]+|[A-Za-z]:\/Users\/[^\/:*?"<>|\s'"]+|\/Users\/[^\/\s'"]+|\/home\/[^\/\s'"]+)/g;
@@ -317,7 +317,8 @@ export function redactSecretsInText(input, { redactPaths = true } = {}) {
   }
   out = out.replace(
     new RegExp(CRED_ASSIGN_RE.source, 'gi'),
-    (full, val) => {
+    (full, g1, g2, g3) => {
+      const val = g1 ?? g2 ?? g3;
       if (!val || DUMMY_VALUE_RE.test(val)) return full;
       const idx = full.lastIndexOf(val);
       return idx === -1 ? full : full.slice(0, idx) + '<redacted>' + full.slice(idx + val.length);
@@ -500,7 +501,7 @@ export function checkExposuresContent(relPath, content) {
 
     if (!hitToken) {
       const m = CRED_ASSIGN_RE.exec(line);
-      if (m && !DUMMY_VALUE_RE.test(m[1])) {
+      if (m && !DUMMY_VALUE_RE.test((m[1] ?? m[2] ?? m[3]))) {
         findings.push(makeFinding('HIGH', relPath, i + 1, 'credential-assignment', 'Possible credential assignment detected: <redacted>'));
       }
     }

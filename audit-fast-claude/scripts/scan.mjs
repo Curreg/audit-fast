@@ -271,9 +271,9 @@ function run() {
             const isExtLocale = /(?:^|\/)_locales$/i.test(grandDir);
             const dir = isExtLocale ? `${grandDir}/*/${path.posix.basename(f.rel).toLowerCase()}` : rawDir;
             const list = jsonByDir.get(dir) ?? [];
-            list.push({ rel: f.rel, keys: flattenKeys(obj) });
+            list.push({ rel: f.rel, keys: isExtLocale && obj && typeof obj === 'object' && !Array.isArray(obj) ? new Set(Object.keys(obj)) : flattenKeys(obj) });
             jsonByDir.set(dir, list);
-            const manifestDir = path.posix.basename(dir) === '.claude-plugin' ? path.posix.dirname(dir) : dir;
+            const manifestDir = path.posix.basename(rawDir) === '.claude-plugin' ? path.posix.dirname(rawDir) : rawDir;
             for (const val of collectPathValues(obj)) {
               if (/^(?:https?:|mailto:|#|\$|\{)/i.test(val) || val.includes('://')) continue;
               const relBase = path.posix.join(manifestDir === '.' ? '' : manifestDir, val);

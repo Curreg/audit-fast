@@ -1,3 +1,4 @@
+import { checkConfigContent } from '../lib/core.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
@@ -290,10 +291,7 @@ function run() {
           if (/^\t/.test(lines[i])) add('MEDIUM', f.rel, i + 1, 'yaml-heuristic', 'Heuristic YAML warning: tab indentation.');
         }
       } else if (checkSyn && ext === '.toml') {
-        for (let i = 0; i < lines.length; i++) {
-          const t = lines[i].trim();
-          if (t.startsWith('[') && !t.includes(']')) add('MEDIUM', f.rel, i + 1, 'toml-heuristic', 'Heuristic TOML warning: unclosed section header.');
-        }
+        for (const x of checkConfigContent(f.rel, text)) add(x.severity, x.file, x.line, x.ruleId, x.message);
       }
     }
 

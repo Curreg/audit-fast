@@ -71,7 +71,7 @@ const TOKEN_PATTERNS = [
   ['private-key-header', /-----BEGIN [A-Z0-9 ]{0,40}PRIVATE KEY-----/],
 ];
 
-const CRED_ASSIGN_RE = /\b(?:api[_-]?key|secret|token|password|passwd|client[_-]?secret)\b\s*[:=]\s*["']([^"'\s]{12,})["']/i;
+const CRED_ASSIGN_RE = /(?:^|[^A-Za-z0-9])(?:api[_-]?key|access[_-]?token|secret|token|password|passwd|client[_-]?secret)\b["']?\s*[:=]\s*(?:"([^"\s]{12,})"|'([^'\s]{12,})'|([^\s"'#,;()}]{12,}))/i;
 const DUMMY_VALUE_RE = /^(?:x+|0+|your[_-].*|example.*|placeholder.*|redacted.*|changeme.*|dummy.*|test[_-].*|sample.*|<.*>|\$\{.*\}|\{\{.*\}\})$/i;
 
 const USER_PATH_RE = /(?:[A-Za-z]:\\{1,2}Users\\{1,2}[^\\/:*?"<>|\s'"]+|[A-Za-z]:\/Users\/[^\/:*?"<>|\s'"]+|\/Users\/[^\/\s'"]+|\/home\/[^\/\s'"]+)/g;
@@ -151,7 +151,7 @@ export function isSensitiveSkipFile(relPosix) {
   if (base.startsWith('.env.') && base !== '.env.example' && base !== '.env.sample' && base !== '.env.template') {
     return true;
   }
-  if (/\.(?:pem|key|p12|pfx|jks|keystore)$/.test(base)) return true;
+  if (/\.(?:pem|key|p12|pfx|jks|keystore|ppk)$/.test(base)) return true;
   if (base === 'id_rsa' || base === 'id_ed25519' || base === 'id_ecdsa' || base === 'id_dsa' || base === '.netrc' || base === '.pypirc') {
     return true;
   }
@@ -326,7 +326,7 @@ export function redactSecretsInText(input) {
 function makeFinding(severity, file, line, ruleId, message) {
   return {
     severity,
-    file: neutralizeDelimiters(toPosixRel(file)),
+    file: neutralizeDelimiters(redactSecretsInText(toPosixRel(file))),
     line: Math.max(1, Math.trunc(Number(line) || 1)),
     ruleId: sanitizeText(ruleId),
     message: neutralizeDelimiters(redactSecretsInText(message)),
@@ -390,44 +390,74 @@ export function checkConfigContent(relPath, content) {
 
   if (ext === '.toml') {
     const lines = text.split(/\r?\n/);
-    const deltaBrackets = (s) => {
-      let d = 0, q = '';
+    let mlQuote = '';
+    let arrayDepth = 0;
+    const scanValue = (s) => {
+      let q = '';
       for (let j = 0; j < s.length; j++) {
         const c = s[j];
+        if (mlQuote) {
+          if (mlQuote === '"""' && c === '\\') j++;
+          else if (s.startsWith(mlQuote, j)) {
+            j += 2;
+            while (s[j + 1] === mlQuote[0]) j++;
+            mlQuote = '';
+          }
+          continue;
+        }
         if (q) { if (q === '"' && c === '\\') j++; else if (c === q) q = ''; continue; }
         if (c === '#') break;
-        if (c === '"' || c === "'") q = c;
-        else if (c === '[') d++;
-        else if (c === ']') d--;
+        if (s.startsWith('"""', j) || s.startsWith("'''", j)) { mlQuote = s.slice(j, j + 3); j += 2; }
+        else if (c === '"' || c === "'") q = c;
+        else if (c === '[') arrayDepth++;
+        else if (c === ']') arrayDepth = Math.max(0, arrayDepth - 1);
       }
-      return d;
+    };
+    const splitKey = (s) => (s.match(/"(?:\\.|[^"\\])*"|'[^']*'|[^.\s"']+/g) || [])
+      .map((k) => JSON.stringify(k.replace(/^(["'])(.*)\1$/, '$2')));
+    const aotCounts = new Map();
+    const scopeOf = (parts) => {
+      let scoped = '';
+      for (const part of parts) {
+        scoped = scoped ? scoped + '.' + part : part;
+        const n = aotCounts.get(scoped);
+        if (n) scoped += '#' + n;
+      }
+      return scoped;
     };
     let section = '__root__';
-    let arrayIdx = 0;
-    let arrayDepth = 0;
+    let sectionLabel = '__root__';
     const seenKeys = new Set();
     const seenSections = new Set();
     for (let i = 0; i < lines.length; i++) {
+      const full = lines[i].trim();
+      if (mlQuote || arrayDepth > 0) { scanValue(full); continue; }
       const rawLine = lines[i].slice(0, MAX_LINE_LEN).trim();
       if (!rawLine || rawLine.startsWith('#')) continue;
-      if (arrayDepth > 0) {
-        arrayDepth = Math.max(0, arrayDepth + deltaBrackets(rawLine));
-        continue;
-      }
       if (rawLine.startsWith('[')) {
-        const hm = /^(\[\[[^\]]+\]\]|\[[^\]]+\])(?:\s+#.*)?$/.exec(rawLine);
+        const hm = /^(\[\[(?:"(?:\\.|[^"\\])*"|'[^']*'|[^\]"'])+\]\]|\[(?:"(?:\\.|[^"\\])*"|'[^']*'|[^\]"'])+\])(?:\s*#.*)?$/.exec(rawLine);
         if (!hm) {
           findings.push(makeFinding('MEDIUM', relPath, i + 1, 'toml-header-syntax', 'Malformed TOML table header.'));
-        } else if (hm[1].startsWith('[[')) {
-          section = hm[1] + '#' + (arrayIdx++);
+          continue;
+        }
+        const header = hm[1];
+        sectionLabel = header;
+        if (header.startsWith('[[')) {
+          const parts = splitKey(header.slice(2, -2));
+          const last = parts.pop();
+          const parent = scopeOf(parts);
+          const base = parent ? parent + '.' + last : last;
+          const n = (aotCounts.get(base) || 0) + 1;
+          aotCounts.set(base, n);
+          section = base + '#' + n;
+          seenSections.add(section);
         } else {
-          const header = hm[1];
-          if (seenSections.has(header)) {
+          section = scopeOf(splitKey(header.slice(1, -1)));
+          if (seenSections.has(section)) {
             findings.push(makeFinding('MEDIUM', relPath, i + 1, 'toml-duplicate-table', 'Duplicate TOML table: ' + header));
           } else {
-            seenSections.add(header);
+            seenSections.add(section);
           }
-          section = header;
         }
         continue;
       }
@@ -435,11 +465,11 @@ export function checkConfigContent(relPath, content) {
       if (kv) {
         const fk = section + '::' + kv[1];
         if (seenKeys.has(fk)) {
-          findings.push(makeFinding('MEDIUM', relPath, i + 1, 'toml-duplicate-key', 'Duplicate TOML key in ' + section + ': ' + kv[1]));
+          findings.push(makeFinding('MEDIUM', relPath, i + 1, 'toml-duplicate-key', 'Duplicate TOML key in ' + sectionLabel + ': ' + kv[1]));
         } else {
           seenKeys.add(fk);
         }
-        arrayDepth = Math.max(0, deltaBrackets(rawLine.slice(kv[0].length)));
+        scanValue(full.slice(kv[0].length));
       }
     }
   }
@@ -584,7 +614,10 @@ export function checkLocaleParity(localeFiles) {
   const findings = [];
   const groups = new Map();
   for (const item of localeFiles) {
-    const dir = path.posix.dirname(item.relPosix);
+    const rawDir = path.posix.dirname(item.relPosix);
+    const grandDir = path.posix.dirname(rawDir);
+    const isExtLocale = /(?:^|\/)_locales$/i.test(grandDir) || /^_locales$/i.test(path.posix.basename(grandDir));
+    const dir = isExtLocale ? grandDir + '/*/' + path.posix.basename(item.relPosix).toLowerCase() : rawDir;
     if (!groups.has(dir)) groups.set(dir, []);
     groups.get(dir).push(item);
   }
@@ -824,7 +857,7 @@ export function toSarif(result) {
       locations: [
         {
           physicalLocation: {
-            artifactLocation: { uri: f.file },
+            artifactLocation: { uri: f.file.replace(/\\/g, '/').split('/').map(encodeURIComponent).join('/') },
             region: { startLine: f.line },
           },
         },

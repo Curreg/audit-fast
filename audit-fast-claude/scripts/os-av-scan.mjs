@@ -76,6 +76,14 @@ if (engine === 'defender' || (engine === 'auto' && os.platform() === 'win32')) {
     threatCode = 2;
   }
 }
+if (!args.confirm) {
+  const dryEngine = (engine === 'defender' || (engine === 'auto' && os.platform() === 'win32') && findDefender())
+    ? 'defender'
+    : (engine === 'clamav' || engine === 'auto') ? 'clamav' : engine;
+  process.stdout.write(`[audit-fast-av] dry-run | engine=${dryEngine} | timeout_ms=${args.timeoutMs} | add --confirm to execute\n`);
+  process.exit(0);
+}
+
 if (!bin && (engine === 'clamav' || engine === 'auto')) {
   bin = findClamscan();
   if (bin) {
@@ -88,11 +96,6 @@ if (!bin && (engine === 'clamav' || engine === 'auto')) {
 if (!bin) {
   process.stderr.write('[audit-fast-av] No supported OS antivirus CLI found (MpCmdRun.exe or clamscan).\n');
   process.exit(1);
-}
-
-if (!args.confirm) {
-  process.stdout.write(`[audit-fast-av] dry-run | engine=${engine} | timeout_ms=${args.timeoutMs} | add --confirm to execute\n`);
-  process.exit(0);
 }
 
 const res = spawnSync(bin, cmdArgs, { shell: false, timeout: args.timeoutMs, encoding: 'utf8', maxBuffer: 1024 * 1024 });

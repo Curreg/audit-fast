@@ -28,7 +28,7 @@ test('detects broken JSON, heuristic YAML/TOML issues, and receipt', () => {
     assert.equal(r.status, 0);
     assert.match(r.stdout, /json-syntax/);
     assert.match(r.stdout, /yaml-heuristic/);
-    assert.match(r.stdout, /toml-heuristic/);
+    assert.match(r.stdout, /toml-header-syntax/);
     assert.match(r.stdout, /\[audit-fast\] scope=/);
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
